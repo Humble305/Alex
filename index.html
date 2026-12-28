@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>星露谷物语 · Alex 恋爱文游</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="err-banner" id="errBanner"></div>
+<div class="status-bar" id="statusBar">正在载入…</div>
+
+<div class="layout">
+  <section class="panel portrait-panel">
+    <div class="portrait-wrap">
+      <div class="sun"></div>
+      <div class="portrait-placeholder" id="portraitPlaceholder">
+        <div class="avatar-box">点下面「导入立绘」<br>选当前角色的竖版图</div>
+        <div class="small-text">建议用 Safari / Chrome / Edge 打开</div>
+      </div>
+      <img id="portraitImg" alt="Alex" style="display:none;">
+    </div>
+    <div class="portrait-controls">
+      <label class="btn primary upload-label">
+        导入立绘
+        <input type="file" id="portraitFile" accept="image/*">
+      </label>
+      <button class="btn" id="btnBlend" onclick="toggleBlend()">白底融合：开</button>
+      <button class="btn" onclick="cutoutWhiteBg()">自动抠白底</button>
+      <button class="btn" onclick="resetPortrait()">重置</button>
+      <div class="exp-row" id="exprButtons"></div>
+    </div>
+  </section>
+
+  <section class="panel chat-panel">
+    <div class="panel-head">
+      <div>
+        <h2>河间大道 · Alex</h2>
+        <div class="sub" id="sceneSub">春季1日 上午 · 晴 · 河间大道</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn" onclick="openSettings()">AI设置</button>
+        <button class="btn" onclick="openLogs()">日记与记忆</button>
+      </div>
+    </div>
+    <div class="chat-toolbar">
+      <button class="btn tiny" onclick="collapseAllTurns()">收起历史</button>
+      <button class="btn tiny" onclick="expandRecentTurns()">展开最近2轮</button>
+      <button class="btn tiny" onclick="expandAllTurns()">全部展开</button>
+    </div>
+    <div class="chat-log" id="chatLog"></div>
+    <div class="composer">
+      <div class="quick-row">
+        <button class="btn" onclick="quickAction('talk')">日常搭话</button>
+        <button class="btn" onclick="quickAction('train')">看他训练</button>
+        <button class="btn" onclick="openInviteModal()">邀请 Alex</button>
+        <button class="btn" onclick="quickAction('farm')">农场劳作</button>
+        <button class="btn" onclick="quickAction('wait')">等待片刻</button>
+        <button class="btn" onclick="sleepToNextDay()">睡觉</button>
+        <button class="btn" onclick="tryTriggerHeartEvent()">触发红心事件</button>
+        <button class="btn" id="btnFestival" onclick="festivalAction()" style="display:none">参加节日</button>
+        <button class="btn" id="btnMarried" onclick="marriedDaily()" style="display:none">婚后的日常</button>
+      </div>
+      <div class="input-row">
+        <textarea id="userInput" placeholder="输入你对 Alex 说的话…"></textarea>
+        <button onclick="sendUserInput()">发送</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel tabs-panel">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="map">地图<span id="mapDot" class="red-dot" style="display:none"></span></button>
+      <button class="tab" data-tab="gift">背包</button>
+      <button class="tab" data-tab="farm">农场</button>
+      <button class="tab" data-tab="family">家人</button>
+      <button class="tab" data-tab="events">事件</button>
+      <button class="tab" data-tab="album">回忆</button>
+      <button class="tab" data-tab="save">存档</button>
+    </div>
+    <div class="tab-body" id="tabBody"></div>
+  </section>
+</div>
+
+<div class="modal-mask" id="settingsModal">
+  <div class="modal">
+    <h3>AI 接口设置</h3>
+    <div class="notice">默认本地离线剧情可直接玩。接 AI 时填 OpenAI 兼容地址与 Key；GitHub Pages 直连被 CORS 拦时，在“代理前缀”填 Worker 地址。</div>
+    <div class="modal-grid">
+      <div class="field"><label>运行模式</label><select id="cfgMode"><option value="local">本地离线剧情</option><option value="api">接入 AI API</option></select></div>
+      <div class="field"><label>预设站点</label><select id="cfgPreset" onchange="applyPreset()"><option value="siliconflow">硅基流动</option><option value="deepseek">DeepSeek</option><option value="custom">自定义</option></select></div>
+      <div class="field"><label>API Base URL</label><input type="text" id="cfgBase" placeholder="https://api.siliconflow.cn/v1"></div>
+      <div class="field"><label>API Key</label><input type="password" id="cfgKey" placeholder="sk-..."></div>
+      <div class="field"><label>代理前缀（可空）</label><input type="text" id="cfgProxy" placeholder="https://xxx.workers.dev/proxy?url="></div>
+      <div class="field"><label>模型</label><div style="display:flex;gap:6px"><select id="cfgModelSelect" style="flex:1"></select><button class="btn small" onclick="fetchModels()">拉取</button></div><input type="text" id="cfgModelInput" style="margin-top:5px" placeholder="可手动填模型ID"></div>
+      <div class="field"><label>输入价 元/千token</label><input type="number" id="cfgPriceIn" step="0.0001" value="0.001"></div>
+      <div class="field"><label>输出价 元/千token</label><input type="number" id="cfgPriceOut" step="0.0001" value="0.002"></div>
+      <div class="field"><label>站点余额显示</label><input type="text" id="cfgBalance" placeholder="如 ¥20.00"></div>
+      <div class="field"><label>温度</label><input type="number" id="cfgTemp" step="0.1" min="0" max="2" value="0.85"></div>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label>你的角色设定（AI 会用它理解你）</label>
+      <textarea id="cfgUserProfile" rows="2" style="width:100%;padding:7px 8px;border-radius:8px;border:1px solid #cbbca3;background:#fffdf8;font-size:13px;resize:vertical"></textarea>
+    </div>
+    <div class="small-text" id="apiStatusText"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+      <button class="btn" onclick="closeSettings()">取消</button>
+      <button class="btn primary" onclick="saveSettings()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="logsModal">
+  <div class="modal">
+    <h3>Alex 日记与记忆库</h3>
+    <div id="logsContent"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn primary" onclick="closeLogs()">关闭</button></div>
+  </div>
+</div>
+
+<div class="modal-mask" id="inviteModal">
+  <div class="modal">
+    <h3>邀请 Alex 同行</h3>
+    <div class="notice">需在 Alex 附近当面邀请。选择已解锁地点，注意时间、天气和关系。</div>
+    <div id="inviteList" class="small-text"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px">
+      <button class="btn" onclick="closeInviteModal()">取消</button>
+    </div>
+  </div>
+</div>
+
+<nav class="mobile-nav" id="mobileNav">
+  <button class="mn-btn active" data-view="chat" onclick="switchMobileView('chat')">对话</button>
+  <button class="mn-btn" data-view="portrait" onclick="switchMobileView('portrait')">立绘</button>
+  <button class="mn-btn" data-view="tabs" onclick="switchMobileView('tabs')">功能</button>
+</nav>
+
+  <script src="js/config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/dialogue.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/diary.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

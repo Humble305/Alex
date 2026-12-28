@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>星露谷物语 · Alex 恋爱文游</title>
+<style>
+:root{--bg:#f4efe4;--paper:#fbf7ee;--ink:#2f2a24;--muted:#786e60;--line:#d9cdb8;--green:#4e6b4c;--red:#9d4238;--shadow:0 10px 28px rgba(47,42,36,.12)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+body{min-height:100vh;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.err-banner{display:none;background:#7c2f27;color:#fff;font-size:12px;padding:8px 12px;line-height:1.5}
+.status-bar{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#2f3b2c,#263023);color:#f7f2e6;border-bottom:2px solid #5d7054;padding:8px 10px;font-size:12px;display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center}
+.status-bar .chip{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.status-bar .chip b{color:#f3d79a;font-weight:600}
+.layout{flex:1;display:grid;grid-template-columns:340px minmax(0,1fr) 320px;gap:12px;padding:12px;max-width:1500px;width:100%;margin:0 auto}
+@media(max-width:1080px){.layout{grid-template-columns:1fr;padding:8px;gap:10px}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.portrait-wrap{position:relative;background:radial-gradient(circle at 50% 18%,#fff7e4 0%,#eadfc8 45%,#cbbca0 100%);min-height:360px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.portrait-wrap .sun{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,244,214,.75),transparent 55%,rgba(46,58,42,.22));pointer-events:none}
+#portraitImg{position:relative;z-index:2;max-width:100%;max-height:480px;object-fit:contain;transition:opacity .2s,transform .3s}
+#portraitImg.blend{mix-blend-mode:multiply}
+@media(max-width:1080px){#portraitImg{max-height:300px}.portrait-wrap{min-height:260px}}
+.portrait-placeholder{position:relative;z-index:2;text-align:center;padding:26px 18px 36px;color:#5c5142}
+.portrait-placeholder .avatar-box{width:140px;height:190px;margin:0 auto 12px;border-radius:14px;border:2px dashed #8e7c61;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.45);font-size:13px;line-height:1.5}
+.portrait-controls{padding:10px 12px;border-top:1px solid var(--line);background:#f5eee0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.btn{display:inline-block;border:1px solid #bfb097;background:#fffaf0;border-radius:8px;padding:6px 10px;font-size:12.5px;text-align:center}
+.btn.primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.danger{background:#8a3b32;color:#fff;border-color:#8a3b32}
+.btn.small{padding:4px 8px;font-size:11.5px}
+.btn.tiny{padding:2px 6px;font-size:11px;border-radius:6px}
+.btn.active{background:#e6d8b8;border-color:#9f8556;font-weight:600}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.upload-label{position:relative;overflow:hidden}
+.upload-label input[type=file]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.exp-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;width:100%}
+.chat-panel{min-height:480px;position:relative}
+@media(min-width:1081px){.chat-panel{max-height:calc(100vh - 100px)}}
+@media(max-width:1080px){.chat-panel{max-height:74vh}.chat-log{max-height:54vh}}
+.panel-head{padding:10px 14px;border-bottom:1px solid var(--line);background:#efe6d4;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.panel-head h2{margin:0;font-size:15px}
+.panel-head .sub{font-size:12px;color:var(--muted)}
+.chat-toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:7px 12px;background:#f3ead8;border-bottom:1px solid var(--line)}
+.chat-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#fbf8f0;min-height:260px}
+.chat-log > *{flex-shrink:0}
+.sys-note{font-size:12px;color:#6b5f4f;text-align:center;background:#f0e8d8;border-radius:8px;padding:4px 8px}
+.turn-card{border:1px solid #dfd2ba;border-radius:12px;background:#fffdf8;overflow:hidden;box-shadow:0 2px 8px rgba(47,42,36,.05);flex-shrink:0}
+.turn-card.collapsed{background:#f7f1e4}
+.turn-header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:#f4ebda;cursor:pointer;user-select:none}
+.turn-card.collapsed .turn-header{background:#f7f1e4}
+.turn-summary{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.turn-time{font-size:11px;color:#8a7b66}
+.turn-brief{font-size:12.5px;color:#3f362c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.turn-actions{display:flex;gap:5px;flex-shrink:0}
+.turn-body{padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+.turn-card.collapsed .turn-body{display:none}
+.msg{line-height:1.7;font-size:14px}
+.msg.narr{color:#4f463a;background:rgba(230,219,198,.48);border-left:3px solid #b5a07a;padding:7px 10px;border-radius:0 8px 8px 0}
+.msg.dialogue{background:#fffdf8;border:1px solid #dfd2ba;border-radius:10px;padding:8px 11px}
+.msg.dialogue .speaker{font-size:12px;color:var(--green);font-weight:700;margin-bottom:2px}
+.msg.dialogue .line{font-size:14.5px}
+.msg.action{color:#5f5446;font-size:13.5px;padding:2px 4px}
+.msg.inner-os{background:#2b2722;color:#f2e7cf;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.65;white-space:pre-wrap;border:1px solid #4a4034}
+.msg.inner-os::before{content:"内心活动";display:block;font-size:11px;color:#d8b777;margin-bottom:4px;letter-spacing:1px}
+.composer{border-top:1px solid var(--line);background:#f4ecdc;padding:10px;display:flex;flex-direction:column;gap:8px}
+.quick-row{display:flex;flex-wrap:wrap;gap:6px}
+.input-row{display:flex;gap:8px}
+.input-row textarea{flex:1;resize:none;min-height:46px;max-height:110px;padding:8px 10px;border-radius:10px;border:1px solid #cbbca3;background:#fffdf8}
+.input-row button{min-width:70px;border-radius:10px;background:var(--green);color:#fff;border:none;font-weight:600}
+.tabs{display:flex;border-bottom:1px solid var(--line);background:#efe6d4;overflow-x:auto}
+.tab{flex:1;min-width:60px;padding:9px 6px;border:none;background:transparent;font-size:12.5px;color:#5f5343;border-bottom:2px solid transparent;white-space:nowrap}
+.tab.active{border-bottom-color:var(--red);color:#7c2f27;font-weight:700;background:#fbf7ee}
+.tab-body{flex:1;overflow-y:auto;padding:12px;max-height:520px}
+.section-title{font-size:13px;font-weight:700;margin:10px 0 6px;color:#3e362d}
+.small-text{font-size:12px;color:var(--muted);line-height:1.55}
+.list-item{padding:7px 9px;border:1px solid #dfd2ba;border-radius:9px;background:#fffdf8;margin-bottom:6px;font-size:12.5px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.list-item .meta{font-size:11px;color:var(--muted)}
+.progress{height:10px;background:#e4d8c2;border-radius:999px;overflow:hidden;margin:4px 0 8px}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,#8aab78,#4e6b4c)}
+select,input[type=text],input[type=password],input[type=number]{width:100%;padding:7px 8px;border-radius:8px;border:1px solid #cbbca3;background:#fffdf8;font-size:13px}
+.field{margin-bottom:8px}
+.field label{display:block;font-size:12px;color:#5c5143;margin-bottom:3px}
+.modal-mask{position:fixed;inset:0;background:rgba(25,22,18,.58);z-index:300;display:none;align-items:center;justify-content:center;padding:12px}
+.modal-mask.open{display:flex}
+.modal{width:min(680px,100%);max-height:90vh;overflow-y:auto;background:var(--paper);border-radius:14px;border:1px solid var(--line);padding:14px}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:600px){.modal-grid{grid-template-columns:1fr}}
+.notice{font-size:12px;line-height:1.6;background:#efe5d2;border:1px solid #d9c8a7;border-radius:8px;padding:8px;margin:8px 0;color:#574a3a}
+.map-grid{display:flex;flex-direction:column;gap:8px}
+.map-card{border:1px solid #dfd2ba;border-radius:10px;background:#fffdf8;padding:8px 10px}
+.map-card.locked{background:#efe8da;opacity:.86;border-style:dashed}
+.map-head{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
+.tag{font-size:10.5px;background:#eee5d3;border:1px solid #d8c9ad;border-radius:999px;padding:1px 7px;color:#6b5c45;display:inline-block;margin-right:3px;margin-bottom:2px}
+.tag.current{background:#e3eadf;border-color:#9bb38f;color:#3f5a3c}
+.tag.alex{background:#f5e4cc;border-color:#d2aa6d;color:#7a5318}
+.red-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#c0392b;margin-left:4px;vertical-align:top}
+
+/* 日记 */
+.diary-stats{font-size:12px;color:#5c5143;background:#f0e8d8;border-radius:8px;padding:7px 9px;margin-bottom:8px;line-height:1.6}
+.diary-toolbar{margin:8px 0}
+.diary-card{border:1px solid #dfd2ba;border-radius:10px;background:#fffdf8;margin-bottom:8px;overflow:hidden}
+.diary-card.collapsed .diary-body{display:none}
+.diary-head{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 9px;background:#f4ebda;cursor:pointer}
+.diary-card.collapsed .diary-head{background:#f7f1e4}
+.diary-actions{display:flex;gap:5px;flex-shrink:0}
+.kw-row{padding:6px 9px 0}
+.diary-body{padding:6px 9px 9px;font-size:13px;line-height:1.7;color:#3f362c;white-space:pre-wrap}
+.diary-src{font-size:10.5px;color:#8a7b66;padding:0 9px 7px}
+
+/* Toast 弹窗 */
+.toast-container{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;z-index:400;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:max-content;max-width:92vw}
+.toast{pointer-events:auto;cursor:pointer;background:rgba(47,42,36,.94);color:#f7f2e6;font-size:13px;line-height:1.5;padding:8px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);animation:toastIn .22s ease;max-width:92vw;text-align:center;word-break:break-word}
+.toast.toast-error{background:rgba(124,47,39,.96);border-color:rgba(255,255,255,.18)}
+.toast.toast-out{animation:toastOut .22s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes toastOut{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(8px) scale(.96)}}
+</style>
+</head>
+<body>
+
+<div class="err-banner" id="errBanner"></div>
+<div class="status-bar" id="statusBar">正在载入…</div>
+
+<div class="layout">
+  <section class="panel">
+    <div class="portrait-wrap">
+      <div class="sun"></div>
+      <div class="portrait-placeholder" id="portraitPlaceholder">
+        <div class="avatar-box">点下面「导入立绘」<br>选 Alex 竖版图</div>
+        <div class="small-text">建议用 Safari / Chrome / Edge 打开</div>
+      </div>
+      <img id="portraitImg" alt="Alex" style="display:none;">
+    </div>
+    <div class="portrait-controls">
+      <label class="btn primary upload-label">
+        导入立绘
+        <input type="file" id="portraitFile" accept="image/*">
+      </label>
+      <button class="btn" id="btnBlend" onclick="toggleBlend()">白底融合：开</button>
+      <button class="btn" onclick="cutoutWhiteBg()">自动抠白底</button>
+      <button class="btn" onclick="resetPortrait()">重置</button>
+      <div class="exp-row" id="exprButtons"></div>
+    </div>
+  </section>
+
+  <section class="panel chat-panel">
+    <div class="panel-head">
+      <div>
+        <h2>河间大道 · Alex</h2>
+        <div class="sub" id="sceneSub">春季1日 上午 · 晴 · 河间大道</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn" onclick="openSettings()">AI设置</button>
+        <button class="btn" onclick="openLogs()">日记与记忆</button>
+      </div>
+    </div>
+    <div class="chat-toolbar">
+      <button class="btn tiny" onclick="collapseAllTurns()">收起历史</button>
+      <button class="btn tiny" onclick="expandRecentTurns()">展开最近2轮</button>
+      <button class="btn tiny" onclick="expandAllTurns()">全部展开</button>
+    </div>
+    <div class="chat-log" id="chatLog"></div>
+    <div class="composer">
+      <div class="quick-row">
+        <button class="btn" onclick="quickAction('talk')">日常搭话</button>
+        <button class="btn" onclick="quickAction('train')">看他训练</button>
+        <button class="btn" onclick="openInviteModal()">邀请 Alex</button>
+        <button class="btn" onclick="quickAction('farm')">农场劳作</button>
+        <button class="btn" onclick="quickAction('wait')">等待片刻</button>
+        <button class="btn" onclick="sleepToNextDay()">睡觉</button>
+        <button class="btn" onclick="tryTriggerHeartEvent()">触发红心事件</button>
+      </div>
+      <div class="input-row">
+        <textarea id="userInput" placeholder="输入你对 Alex 说的话…"></textarea>
+        <button onclick="sendUserInput()">发送</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="map">地图<span id="mapDot" class="red-dot" style="display:none"></span></button>
+      <button class="tab" data-tab="gift">送礼</button>
+      <button class="tab" data-tab="farm">农场</button>
+      <button class="tab" data-tab="events">事件</button>
+      <button class="tab" data-tab="save">存档</button>
+    </div>
+    <div class="tab-body" id="tabBody"></div>
+  </section>
+</div>
+
+<div class="modal-mask" id="settingsModal">
+  <div class="modal">
+    <h3>AI 接口设置</h3>
+    <div class="notice">默认本地离线剧情可直接玩。接 AI 时填 OpenAI 兼容地址与 Key；GitHub Pages 直连被 CORS 拦时，在“代理前缀”填 Worker 地址。</div>
+    <div class="modal-grid">
+      <div class="field"><label>运行模式</label><select id="cfgMode"><option value="local">本地离线剧情</option><option value="api">接入 AI API</option></select></div>
+      <div class="field"><label>预设站点</label><select id="cfgPreset" onchange="applyPreset()"><option value="siliconflow">硅基流动</option><option value="deepseek">DeepSeek</option><option value="custom">自定义</option></select></div>
+      <div class="field"><label>API Base URL</label><input type="text" id="cfgBase" placeholder="https://api.siliconflow.cn/v1"></div>
+      <div class="field"><label>API Key</label><input type="password" id="cfgKey" placeholder="sk-..."></div>
+      <div class="field"><label>代理前缀（可空）</label><input type="text" id="cfgProxy" placeholder="https://xxx.workers.dev/proxy?url="></div>
+      <div class="field"><label>模型</label><div style="display:flex;gap:6px"><select id="cfgModelSelect" style="flex:1"></select><button class="btn small" onclick="fetchModels()">拉取</button></div><input type="text" id="cfgModelInput" style="margin-top:5px" placeholder="可手动填模型ID"></div>
+      <div class="field"><label>输入价 元/千token</label><input type="number" id="cfgPriceIn" step="0.0001" value="0.001"></div>
+      <div class="field"><label>输出价 元/千token</label><input type="number" id="cfgPriceOut" step="0.0001" value="0.002"></div>
+      <div class="field"><label>站点余额显示</label><input type="text" id="cfgBalance" placeholder="如 ¥20.00"></div>
+      <div class="field"><label>温度</label><input type="number" id="cfgTemp" step="0.1" min="0" max="2" value="0.85"></div>
+    </div>
+    <div class="field" style="margin-top:10px">
+      <label>你的角色设定（AI 会用它理解你）</label>
+      <textarea id="cfgUserProfile" rows="2" style="width:100%;padding:7px 8px;border-radius:8px;border:1px solid #cbbca3;background:#fffdf8;font-size:13px;resize:vertical"></textarea>
+    </div>
+    <div class="small-text" id="apiStatusText"></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+      <button class="btn" onclick="closeSettings()">取消</button>
+      <button class="btn primary" onclick="saveSettings()">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="logsModal">
+  <div class="modal">
+    <h3>Alex 日记与记忆库</h3>
+    <div id="logsContent"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn primary" onclick="closeLogs()">关闭</button></div>
+  </div>
+</div>
+
+<div class="modal-mask" id="inviteModal">
+  <div class="modal">
+    <h3>邀请 Alex 同行</h3>
+    <div class="notice">需在 Alex 附近当面邀请。选择已解锁地点，注意时间、天气和关系。</div>
+    <div id="inviteList" class="small-text"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:12px">
+      <button class="btn" onclick="closeInviteModal()">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const banner=document.getElementById("errBanner");
+  function showErr(msg){banner.style.display="block";banner.textContent="运行提示："+msg;}
+  window.addEventListener("error",function(e){showErr((e.message||"脚本错误")+"（建议换 Safari/Chrome/Edge 打开）");});
+
+  /* ============ 存储层（返回布尔值告知调用方是否成功） ============ */
+  const store={
+    mem:{},
+    get(k){try{return localStorage.getItem(k);}catch(e){return this.mem[k]??null;}},
+    set(k,v){try{localStorage.setItem(k,v);return true;}catch(e){this.mem[k]=v;return false;}},
+    remove(k){try{localStorage.removeItem(k);}catch(e){delete this.mem[k];}}
+  };
+  try{localStorage.setItem("__test","1");localStorage.removeItem("__test");}
+  catch(e){showErr("当前打开方式限制了本地存储，进度可能无法保存。建议用 Safari / Chrome / Edge 打开。");}
+
+  const SEASONS=["春","夏","秋","冬"];
+  const TIME_LABEL=h=>h<6?"凌晨":h<9?"清晨":h<12?"上午":h<14?"正午":h<18?"午后":h<21?"傍晚":"夜晚";
+  const fmtTime=m=>String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+  const makeId=()=>"t_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,5);
+  const makeDiaryId=()=>"d_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,5);
+  const truncateText=(s,n)=>{s=String(s||"");return s.length>n?s.slice(0,n)+"…":s;};
+
+  const INITIAL_LOCATIONS=["农场","鹈鹕镇","河间大道","Alex家","狗窝"];
+  const SEASON_DESC={
+    "农场":{春:"翻过的土和露水，旧木栅栏边有新芽。",夏:"日头晒得土发白，田埂边有热气。",秋:"落叶卷过田角，空气里有干草味。",冬:"雪压在旧栅栏上，翻地要等开春。"},
+    "鹈鹕镇":{春:"石板路干净，店铺门口摆着新到的种子。",夏:"广场晒得发亮，冰淇淋摊前排着人。",秋:"落叶堆在长椅边，杂货店门口有南瓜。",冬:"镇子安静，哈维诊所的窗上结着薄雾。"},
+    "河间大道":{春:"土路干爽，晾衣绳被风掀起一角。",夏:"树影压着路面，午后有蝉声。",秋:"风卷落叶过树根，干草味更重。",冬:"雪把路踩实了，树下的影子很淡。"},
+    "Alex家":{春:"书柜和举重器材都带着屋里暖味。",夏:"窗开着，风扇和铁器声混在一起。",秋:"厨房飘着烘烤味，书柜木头泛旧。",冬:"屋里比外面暖，窗上有一层水汽。"},
+    "狗窝":{春:"达斯迪趴在窝边，干草味混着土腥。",夏:"树荫落在狗窝上，达斯迪懒懒摇尾巴。",秋:"木屑和落叶堆在窝角。",冬:"狗窝垫了旧毯子，呼出的气是白的。"},
+    "海滩":{春:"海风还凉，沙上留着潮水线。",夏:"阳光很亮，沙踩下去发软，海鸥盘旋。",秋:"潮风带咸味，码头木板发湿。",冬:"海面灰白，风很硬，沙粒打在鞋边。"},
+    "煤矿森林":{春:"潮湿落叶和树影，巫师塔方向飘冷雾。",夏:"林间闷热，虫声压在树叶底下。",秋:"落叶厚，牧场围栏边有蘑菇味。",冬:"雪压枝头，林子里很静。"},
+    "深山":{春:"山路回声，矿石味混着湿土。",夏:"山石发烫，温泉方向浮着热气。",秋:"风过山谷，落叶在矿洞口打转。",冬:"山路积雪，温泉雾气很重。"},
+    "温泉":{春:"雾气贴着窗，健身房铁器声传出来。",夏:"温泉热汽和外面暑气混在一起。",秋:"雾气混着凉风，窗玻璃有水珠。",冬:"室外冷，室内暖雾浓，铁器声沉闷。"},
+    "星之果实餐吧":{春:"暖黄灯和木桌，小提琴声贴着墙走。",夏:"夜里酒吧更热闹，杯沿有水汽。",秋:"进门有烘烤和酒味，灯光偏暖。",冬:"窗上起雾，里屋电视光从门缝漏出来。"},
+    "餐吧里屋":{春:"电视亮着，格球纪念品挂满半面墙。",夏:"里屋电视亮着，几个人坐在椅背边看球。",秋:"纪念品和旧海报贴满半墙，电视声音很低。",冬:"暖灯照着电视，外面风雪被门挡住。"}
+  };
+  const LOCATIONS={
+    "农场":{neighbors:["鹈鹕镇","煤矿森林","深山"],group:"西北",unlock:null,hint:"初始开放"},
+    "鹈鹕镇":{neighbors:["农场","河间大道","海滩","煤矿森林","深山"],group:"中心",unlock:null,hint:"初始开放"},
+    "河间大道":{neighbors:["鹈鹕镇","Alex家","狗窝"],group:"镇北",unlock:null,hint:"初始开放"},
+    "Alex家":{neighbors:["河间大道"],group:"镇北",unlock:null,hint:"初始开放"},
+    "狗窝":{neighbors:["河间大道","Alex家"],group:"镇北",unlock:null,hint:"初始开放"},
+    "海滩":{neighbors:["鹈鹕镇"],group:"南侧",unlock:s=>s.day>=2||s.affection>=20,hint:"春2日以后或与Alex搭话后解锁"},
+    "煤矿森林":{neighbors:["农场","鹈鹕镇"],group:"西南",unlock:s=>s.triggeredEvents.indexOf("e4")>=0,hint:"触发4心狗屋坦白后解锁"},
+    "深山":{neighbors:["农场","鹈鹕镇"],group:"北侧",unlock:s=>s.triggeredEvents.indexOf("e5")>=0||s.triggeredEvents.indexOf("e6")>=0,hint:"触发5心书柜事件后解锁"},
+    "温泉":{neighbors:["深山"],group:"北侧",unlock:s=>s.season==="冬"||s.heart>=6,hint:"冬季第1天或6心后解锁"},
+    "星之果实餐吧":{neighbors:["鹈鹕镇"],group:"中心",unlock:s=>s.heart>=6,hint:"6心后解锁"},
+    "餐吧里屋":{neighbors:["星之果实餐吧"],group:"餐吧",unlock:s=>s.triggeredEvents.indexOf("e14")>=0,hint:"14心秘密项目后解锁"}
+  };
+  const GIFTS={
+    "完美早餐":{level:"最爱",score:80},"鲑鱼晚餐":{level:"最爱",score:80},"五彩碎片":{level:"最爱",score:80},
+    "兔子的脚":{level:"最爱",score:80},"珍珠":{level:"最爱",score:80},"黄金南瓜":{level:"最爱",score:80},
+    "防风草":{level:"喜欢",score:45},"鸡蛋":{level:"喜欢",score:45},"咖啡":{level:"喜欢",score:45},
+    "苹果":{level:"喜欢",score:45},"香豌豆":{level:"喜欢",score:45},"枫糖浆":{level:"喜欢",score:45},
+    "面包":{level:"一般",score:20},"小麦":{level:"一般",score:20},"黄水仙":{level:"一般",score:20},
+    "野山葵":{level:"不喜欢",score:-20},"山洞萝卜":{level:"不喜欢",score:-20},"浮木":{level:"不喜欢",score:-20},
+    "石英":{level:"讨厌",score:-40},"树液":{level:"讨厌",score:-40},"海草":{level:"讨厌",score:-40},
+    "铜矿石":{level:"讨厌",score:-40},"铁矿石":{level:"讨厌",score:-40}
+  };
+  const HEART_EVENTS=[
+    {id:"e2",heart:2,title:"2心 · 海滩传球",cond:s=>s.season==="夏"&&s.weather==="晴"&&s.location==="海滩"&&s.minutes>=530&&s.minutes<=720,hint:"夏季晴天 8:50—12:00，在【海滩】"},
+    {id:"e4",heart:4,title:"4心 · 狗屋旁的坦白",cond:s=>(s.location==="狗窝"||s.location==="鹈鹕镇")&&s.minutes>=540&&s.minutes<=960,hint:"9:00—16:00，在【狗窝】或【鹈鹕镇】"},
+    {id:"e5",heart:5,title:"5心 · 书柜前的自我怀疑",cond:s=>s.location==="Alex家",hint:"进入【Alex家】"},
+    {id:"e6",heart:6,title:"6心 · 道歉与重新振作",cond:s=>s.location==="Alex家",hint:"进入【Alex家】"},
+    {id:"e8",heart:8,title:"8心 · 母亲忌日与音乐盒",cond:s=>s.season==="夏"&&s.weather==="晴"&&s.location==="海滩"&&s.minutes>=530&&s.minutes<=720,hint:"夏季晴天 8:50—12:00，在【海滩】"},
+    {id:"e10",heart:10,title:"10心 · 酒吧晚餐与告白",cond:s=>s.location==="星之果实餐吧"&&s.minutes>=1140&&s.minutes<=1320&&s.heart>=10,hint:"19:00—22:00，在【星之果实餐吧】"},
+    {id:"e14",heart:14,title:"14心 · 秘密项目",cond:s=>s.year>=2&&s.money>=2000&&s.location==="星之果实餐吧",hint:"第二年、2000金以上，在【星之果实餐吧】"}
+  ];
+  const HEART_EVENT_KW={
+    e2:["海滩","传球","职业队"],e4:["狗屋","父亲","达斯迪"],e5:["书柜","读书","自我怀疑"],
+    e6:["道歉","重新训练"],e8:["海滩","母亲忌日","音乐盒"],e10:["餐吧","告白","小提琴"],
+    e14:["餐吧里屋","观赛室","秘密项目"]
+  };
+  const EXPRESSIONS=["normal","smile","awkward","serious","sad","shy"];
+  const EXP_LABEL={normal:"常态",smile:"笑",awkward:"别开眼",serious:"认真",sad:"低落",shy:"微窘"};
+
+  /* ============ 状态默认值（v2，含事件上下文年龄） ============ */
+  const DEFAULT_STATE={
+    schemaVersion:2,
+    year:1,season:"春",day:1,minutes:500,weather:"晴",location:"河间大道",
+    heart:0,affection:0,relationship:"初识",talkedToday:false,giftsThisWeek:0,weekStartDay:1,
+    triggeredEvents:[],memories:[],dailyLogs:[],money:500,farmStage:0,stamina:60,subHealth:true,
+    expression:"normal",bouquet:false,dating:false,married:false,
+    currentEvent:null,_eventAge:999,
+    chatHistory:[],
+    unlockedLocations:INITIAL_LOCATIONS.slice(),mapSeen:INITIAL_LOCATIONS.slice(),
+    activeInvite:null,inviteHistory:[],inviteBonusToday:false,
+    diaryEntries:[],todayEvents:[]
+  };
+  const SETTINGS_DEFAULT={
+    mode:"local",preset:"siliconflow",base:"https://api.siliconflow.cn/v1",key:"",proxy:"",
+    modelSelect:"",modelInput:"deepseek-ai/DeepSeek-V3",priceIn:0.001,priceOut:0.002,
+    balance:"",temp:0.85,fetchedModels:[],
+    userProfile:"26岁女性，从祖祖城来的社畜，亚健康，清秀偏白，肩颈僵硬，爬坡会喘。"
+  };
+
+  let state=loadState()||JSON.parse(JSON.stringify(DEFAULT_STATE));
+  let settings=loadSettings()||Object.assign({},SETTINGS_DEFAULT);
+  function loadState(){try{const r=store.get("stardew_alex_state");return r?JSON.parse(r):null}catch(e){return null}}
+  function loadSettings(){try{const r=store.get("stardew_alex_settings");return r?Object.assign({},SETTINGS_DEFAULT,JSON.parse(r)):null}catch(e){return null}}
+
+  /* ============ 默认值补全 + v1 → v2 迁移 ============ */
+  function ensureStateDefaults(){
+    if(state.schemaVersion===undefined) state.schemaVersion=1;
+    if(!Array.isArray(state.chatHistory))state.chatHistory=[];
+    if(!Array.isArray(state.unlockedLocations))state.unlockedLocations=INITIAL_LOCATIONS.slice();
+    if(!Array.isArray(state.mapSeen))state.mapSeen=[];
+    if(state.activeInvite===undefined)state.activeInvite=null;
+    if(!Array.isArray(state.inviteHistory))state.inviteHistory=[];
+    if(state.inviteBonusToday===undefined)state.inviteBonusToday=false;
+    if(!Array.isArray(state.diaryEntries))state.diaryEntries=[];
+    if(!Array.isArray(state.todayEvents))state.todayEvents=[];
+    if(!state.unlockedLocations.length)state.unlockedLocations=INITIAL_LOCATIONS.slice();
+    if(LOCATIONS[state.location]&&state.unlockedLocations.indexOf(state.location)<0)state.unlockedLocations.push(state.location);
+    if(state.schemaVersion<2){
+      state.schemaVersion=2;
+      if(typeof state.stamina!=="number") state.stamina=60;
+      if(state._eventAge===undefined) state._eventAge=999;
+      if(state.currentEvent===undefined) state.currentEvent=null;
+    }
+    if(state._eventAge===undefined) state._eventAge=999;
+    if(state.currentEvent===undefined) state.currentEvent=null;
+  }
+
+  /* ============ 存档截断 + 保存 ============ */
+  function trimState(){
+    if(state.memories.length>200) state.memories=state.memories.slice(-200);
+    if(state.chatHistory.length>120) state.chatHistory=state.chatHistory.slice(-120);
+    if(state.dailyLogs.length>60) state.dailyLogs=state.dailyLogs.slice(-60);
+    if(state.inviteHistory.length>30) state.inviteHistory=state.inviteHistory.slice(-30);
+    if(state.todayEvents.length>24) state.todayEvents=state.todayEvents.slice(-24);
+  }
+  function saveAll(){
+    trimState();
+    let json=JSON.stringify(state);
+    if(json.length>3*1024*1024){
+      state.chatHistory=state.chatHistory.slice(-60);
+      state.memories=state.memories.slice(-80);
+      json=JSON.stringify(state);
+      showToast("存档体积过大，已自动裁剪旧记录。","error");
+    }
+    const ok1=store.set("stardew_alex_state",json);
+    const ok2=store.set("stardew_alex_settings",JSON.stringify(settings));
+    if(!ok1||!ok2) showToast("存档保存失败：localStorage 已满。建议导出存档后重置。","error");
+  }
+  function escapeHtml(str){return String(str).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));}
+
+  function logTodayEvent(text){
+    if(!text)return;
+    if(!Array.isArray(state.todayEvents))state.todayEvents=[];
+    if(text.indexOf("农场劳作，进度到")===0)state.todayEvents=state.todayEvents.filter(x=>x.indexOf("农场劳作，进度到")!==0);
+    if(text.indexOf("和Alex说话")===0&&state.todayEvents.some(x=>x.indexOf("和Alex说话")===0))return;
+    if(state.todayEvents.indexOf(text)>=0)return;
+    state.todayEvents.push(text);
+    if(state.todayEvents.length>24)state.todayEvents=state.todayEvents.slice(-24);
+  }
+
+  /* ============ Toast ============ */
+  let toastContainer=null;
+  const toastMap=new Map();
+  function ensureToastContainer(){
+    if(!toastContainer){toastContainer=document.createElement("div");toastContainer.className="toast-container";document.body.appendChild(toastContainer);}
+    return toastContainer;
+  }
+  function positionToastContainer(){
+    const container=ensureToastContainer();
+    const composer=document.querySelector(".composer");
+    let bottom=20;
+    if(composer){const rect=composer.getBoundingClientRect();if(rect.top<window.innerHeight&&rect.bottom>0)bottom=window.innerHeight-rect.top+12;}
+    container.style.bottom=bottom+"px";
+  }
+  window.addEventListener("resize",positionToastContainer);
+  function showToast(text,type){
+    const container=ensureToastContainer();
+    const key=(type||"info")+"::"+text;
+    const existing=toastMap.get(key);
+    if(existing){
+      existing.count++;
+      existing.el.querySelector(".toast-text").textContent=text+" ×"+existing.count;
+      clearTimeout(existing.timer);
+      existing.timer=setTimeout(()=>removeToast(key),2800);
+      positionToastContainer();
+      return;
+    }
+    if(container.children.length>=3){const firstKey=container.firstElementChild.dataset.key;if(firstKey)removeToast(firstKey);}
+    const el=document.createElement("div");
+    el.className="toast "+(type==="error"?"toast-error":"toast-info");
+    el.dataset.key=key;
+    el.innerHTML='<span class="toast-text">'+escapeHtml(text)+'</span>';
+    el.addEventListener("click",()=>removeToast(key));
+    container.appendChild(el);
+    const timer=setTimeout(()=>removeToast(key),2800);
+    toastMap.set(key,{el:el,count:1,timer:timer});
+    positionToastContainer();
+  }
+  function removeToast(key){
+    const entry=toastMap.get(key);if(!entry)return;
+    clearTimeout(entry.timer);
+    entry.el.classList.add("toast-out");
+    setTimeout(()=>{if(entry.el.parentNode)entry.el.parentNode.removeChild(entry.el);},220);
+    toastMap.delete(key);
+  }
+  function addSystemNote(text){showToast(text);}
+
+  /* ============ Alex 日程与地图 ============ */
+  function getAlexScheduleLocation(s=state){
+    if(s.activeInvite&&s.activeInvite.accepted&&!s.activeInvite.met){
+      if(s.day===s.activeInvite.day&&s.season===s.activeInvite.season&&s.minutes>=s.activeInvite.startMinutes-20&&s.minutes<=s.activeInvite.endMinutes)return s.activeInvite.location;
+    }
+    const h=s.minutes/60;
+    if(s.weather==="雨"||s.weather==="雷雨"){
+      if(h<8)return"Alex家";if(h<13)return"河间大道";if(h<16)return"Alex家";if(h<18.5)return"狗窝";if(h<20)return"河间大道";return"Alex家";
+    }
+    if(s.season==="冬"){
+      if(h>=8&&h<18)return"温泉";if(h>=18.5&&h<20)return"河间大道";return"Alex家";
+    }
+    if(s.season==="夏"){
+      if(h>=8&&h<12)return"海滩";if(h>=12&&h<18)return"鹈鹕镇";if(h>=18.5&&h<20)return"河间大道";return"Alex家";
+    }
+    if(h>=8&&h<12)return"河间大道";if(h>=12&&h<18.5)return"狗窝";if(h>=18.5&&h<20)return"河间大道";return"Alex家";
+  }
+  function getAlexLocationText(s=state){
+    const loc=getAlexScheduleLocation(s);
+    if(loc==="河间大道")return"河间大道树下/家门口";
+    if(loc==="鹈鹕镇")return"博物馆旁冰淇淋摊";
+    if(loc==="温泉")return"温泉健身房";
+    return loc;
+  }
+  function checkMapUnlocks(){
+    let changed=false;
+    Object.keys(LOCATIONS).forEach(k=>{
+      if(state.unlockedLocations.indexOf(k)>=0)return;
+      const fn=LOCATIONS[k].unlock;
+      if(fn&&fn(state)){
+        state.unlockedLocations.push(k);changed=true;
+        showToast("地图更新：解锁【"+k+"】");
+        state.memories.push("地图解锁："+k);
+        logTodayEvent("地图解锁："+k);
+      }
+    });
+    if(changed)saveAll();
+  }
+  function updateMapDot(){
+    const dot=document.getElementById("mapDot");if(!dot)return;
+    const unseen=state.unlockedLocations.some(x=>state.mapSeen.indexOf(x)<0);
+    dot.style.display=unseen?"inline-block":"none";
+  }
+  function getLocationDesc(k){const m=SEASON_DESC[k];return m?(m[state.season]||""):"";}
+  function getAlexPref(loc){
+    if(["海滩","星之果实餐吧","狗窝","河间大道"].indexOf(loc)>=0)return"喜欢";
+    if(["农场","鹈鹕镇","餐吧里屋"].indexOf(loc)>=0)return"不错";
+    return"一般";
+  }
+  function isAlexNearby(){
+    const alexLoc=getAlexScheduleLocation();
+    if(alexLoc===state.location)return true;
+    const cluster=["河间大道","狗窝","Alex家"];
+    if(cluster.indexOf(alexLoc)>=0&&cluster.indexOf(state.location)>=0)return true;
+    return false;
+  }
+  function evaluateInvite(loc){
+    if(state.unlockedLocations.indexOf(loc)<0)return{ok:false,reason:"尚未解锁"};
+    if(loc===state.location)return{ok:false,reason:"你们已经在这里"};
+    if(state.activeInvite)return{ok:false,reason:"今天已有约定"};
+    if(state.minutes<420)return{ok:false,reason:"太早了，Alex还要晨练"};
+    if(state.minutes+80>1380)return{ok:false,reason:"太晚了，今天来不及"};
+    const h=state.heart;
+    if(h<2)return{ok:false,reason:"还没熟到能单独约出去"};
+    let allowed=false;
+    if(["河间大道","狗窝","鹈鹕镇","农场"].indexOf(loc)>=0)allowed=true;
+    if(h>=4&&["海滩","煤矿森林","星之果实餐吧"].indexOf(loc)>=0)allowed=true;
+    if(h>=6&&["深山","温泉"].indexOf(loc)>=0)allowed=true;
+    if(h>=8)allowed=true;
+    if(state.married)allowed=true;
+    if(loc==="餐吧里屋")allowed=state.triggeredEvents.indexOf("e14")>=0;
+    if(!allowed)return{ok:false,reason:"关系或剧情还没到"};
+    if(loc==="海滩"&&["雨","雷雨","雪"].indexOf(state.weather)>=0)return{ok:false,reason:"这种天气去海滩不合适"};
+    if(loc==="煤矿森林"&&["雨","雷雨","雪"].indexOf(state.weather)>=0)return{ok:false,reason:"林子里太湿了"};
+    if(loc==="深山"&&state.weather==="雪")return{ok:false,reason:"雪天山路难走"};
+    if(loc==="星之果实餐吧"&&h<6&&state.minutes<1020)return{ok:false,reason:"餐吧晚上去才合适"};
+    if(loc==="温泉"&&h<6&&state.season!=="冬"&&["雨","雷雨"].indexOf(state.weather)<0)return{ok:false,reason:"这个天气去温泉有点怪"};
+    return{ok:true,reason:"",pref:getAlexPref(loc)};
+  }
+
+  /* ============ 时间推进 / 换日 / 睡觉 ============ */
+  function advanceTime(mins,skipRender){
+    state.minutes+=mins;
+    while(state.minutes>=1440){state.minutes-=1440;nextDay();}
+    checkInviteExpiry();checkRelationshipStage();saveAll();
+    if(!skipRender) renderAll();
+  }
+  function checkInviteExpiry(){
+    if(state.activeInvite&&!state.activeInvite.met&&!state.activeInvite.missed){
+      if(state.day!==state.activeInvite.day||state.season!==state.activeInvite.season||state.minutes>state.activeInvite.endMinutes+60){
+        state.activeInvite.missed=true;
+        showToast("约定的时间已经过了，Alex还在等。","error");
+        saveAll();
+      }
+    }
+  }
+  function nextDay(){
+    const ended={
+      year:state.year,season:state.season,day:state.day,weather:state.weather,location:state.location,
+      heart:state.heart,relationship:state.relationship,events:state.todayEvents.slice()
+    };
+    if(state.activeInvite){
+      if(!state.activeInvite.met && !state.activeInvite.missed){
+        ended.events.push("没去赴约："+state.activeInvite.location);
+        addAffection(-10);
+        state.memories.push("没有赴约，Alex有点不痛快。");
+        showToast("昨天没赴约，Alex有点不痛快（好感-10）。","error");
+      }
+      state.activeInvite=null;
+    }
+    if(!state.talkedToday&&state.affection>0)state.affection=Math.max(0,state.affection-2);
+    checkRelationshipStage();
+    ended.heart=state.heart;ended.relationship=state.relationship;
+    createDiaryForEndedDay(ended);
+    state.todayEvents=[];
+    state.inviteBonusToday=false;
+    state.dailyLogs.push({day:ended.season+ended.day+"日",weather:ended.weather,summary:state.memories[state.memories.length-1]||"平常的一天。"});
+    state.day++;
+    if(state.day>28){state.day=1;const idx=SEASONS.indexOf(state.season);state.season=SEASONS[(idx+1)%4];if(state.season==="春")state.year++;}
+    if(state.day-state.weekStartDay>=7||state.day<state.weekStartDay){state.giftsThisWeek=0;state.weekStartDay=state.day;}
+    state.talkedToday=false;
+    const r=Math.random();
+    if(state.season==="冬")state.weather=r<0.35?"雪":"晴";
+    else if(state.season==="夏")state.weather=r<0.25?"雨":(r<0.35?"雷雨":"晴");
+    else state.weather=r<0.25?"雨":"晴";
+    state.minutes=360;
+    // 每日体力恢复
+    if(state.subHealth) state.stamina=Math.min(100,state.stamina+40);
+    else state.stamina=100;
+    // 事件上下文过期
+    state._eventAge=999;
+    showToast("—— "+state.season+state.day+"日 · "+state.weather+" · 新的一天 ——");
+  }
+  function sleepToNextDay(){
+    const h=state.minutes/60;
+    const msg=h<18?"现在才"+TIME_LABEL(h)+"，天还亮着。确定要睡到明天吗？":"准备睡觉，进入下一天？";
+    if(!confirm(msg)) return;
+    state.minutes=1440;
+    nextDay();
+    pushTurn("sys-note",{text:"—— 你睡下了，"+state.season+state.day+"日 "+state.weather+" ——"},{});
+    saveAll();renderAll();
+  }
+  function addAffection(d){state.affection=Math.max(0,Math.min(3500,state.affection+d));checkRelationshipStage();saveAll();}
+  function checkRelationshipStage(){
+    state.heart=Math.floor(state.affection/250);
+    if(state.married)state.relationship="婚后";
+    else if(state.dating||state.heart>=10)state.relationship="恋人";
+    else if(state.heart>=8)state.relationship="暧昧";
+    else if(state.heart>=4)state.relationship="朋友";
+    else if(state.heart>=2)state.relationship="熟人";
+    else state.relationship="初识";
+  }
+
+  /* ============ 本地日记生成 ============ */
+  function generateLocalDiaryContent(entry,v){
+    v=v||0;
+    const events=entry.events||[];
+    const loc=entry.location||"河间大道";
+    const weather=entry.weather||"晴";
+    let giftName="",giftLevel="";
+    const giftEv=events.filter(e=>e.indexOf("送Alex「")===0)[0];
+    if(giftEv){const m=giftEv.match(/送Alex「(.+?)」（(.+?)）/);if(m){giftName=m[1];giftLevel=m[2];}}
+    let dateLoc="",inviteLoc="",missedLoc="";
+    events.forEach(e=>{
+      let m;
+      if((m=e.match(/^和Alex在(.+?)约会$/)))dateLoc=m[1];
+      if((m=e.match(/^邀请Alex去(.+)$/)))inviteLoc=m[1];
+      if((m=e.match(/^没去赴约：(.+)$/)))missedLoc=m[1];
+    });
+    let heartEvTitle="",heartEvId="";
+    const evEv=events.filter(e=>e.indexOf("触发事件：")===0)[0];
+    if(evEv){heartEvTitle=evEv.replace("触发事件：","");const found=HEART_EVENTS.filter(x=>x.title===heartEvTitle)[0];if(found)heartEvId=found.id;}
+    let farmStage="";
+    events.forEach(e=>{const m=e.match(/^农场劳作，进度到(.+)$/);if(m)farmStage=m[1];});
+    const unlocked=[];events.forEach(e=>{const m=e.match(/^地图解锁：(.+)$/);if(m)unlocked.push(m[1]);});
+    const hasIntro=events.some(e=>e.indexOf("初遇")>=0)||(entry.season==="春"&&entry.day===1);
+    const hasTalk=events.some(e=>e.indexOf("和Alex说话")===0);
+    const hasTrain=events.some(e=>e.indexOf("看Alex训练")>=0);
+    const hasBouquet=events.some(e=>e.indexOf("送花束")>=0);
+
+    let content="";
+    if(heartEvId&&heartEvId==="e2")content=["海滩上阳光很亮，沙踩下去发软。我拿球扔过去，嘴上说不错，其实想问她信不信我能进职业队。她说信的时候，我愣了一下，没敢表现得太明显。今天风不大，球感还行。"][v%1];
+    else if(heartEvId&&heartEvId==="e4")content=["今天在狗屋旁被她听见了那些话。父亲的事，我本来不想提。她没露出可怜我的样子，这让我松了口气。达斯迪趴在旁边，我把话题岔开了。有些事过去就过去，但今天确实有点不一样。"][v%1];
+    else if(heartEvId&&heartEvId==="e5")content=["书柜前站了很久。那些书我一本都没读过，说出来的时候有点难听。她没笑我，也没急着安慰。我嘴上说真没用，心里却希望她能说点别的。光练球到底够不够，我也说不准。"][v%1];
+    else if(heartEvId&&heartEvId==="e6")content=["今天为之前的态度道了歉。说出口比举重还累，但她没走，还愿意听。既然她给面子，我就不能一直像以前那样。重新开始训练，明天早点起。至少先把这口气撑住。"][v%1];
+    else if(heartEvId&&heartEvId==="e8")content=["又到了我妈离开的日子。海滩上没别人，音乐盒响的时候我还是没忍住。她过来了，没多问，只坐在旁边。这件事我本来不打算让谁知道。现在被她看见，好像也没那么难堪。别告诉别人就行。"][v%1];
+    else if(heartEvId&&heartEvId==="e10")content=["餐吧包间里灯很暖。我把话说了，没再绕。等她/他开口的时候，手心全是汗。无论答案是什么，至少这次我没躲。回来的路不算长，心里却一直静不下来。"][v%1];
+    else if(heartEvId&&heartEvId==="e14")content=["里屋被收拾成看球的地方，电视亮着，几个人坐在一起。职业梦也许实现不了，但现在的日子不坏。她就在旁边。原来不用一直证明什么，也能过得挺踏实。这大概也算实现梦想的一种方式。"][v%1];
+    else if(missedLoc){
+      const arr=[
+        "昨天说好去"+missedLoc+"，没等到人。算了，也许她有事。今天训练都提不起劲，达斯迪倒一直趴着。下次见面我得问一句，但别显得太在意。说好了的事，总该有个交代。",
+        "约好的"+missedLoc+"，最后没去成。我在那儿站了一阵，护腕都没心思系紧。算了，不发作。等她来的时候再问，总不能一直干等。"
+      ];content=arr[v%arr.length];
+    }else if(dateLoc){
+      const arr=[
+        "今天和她在"+dateLoc+"待了一阵。我嘴上说顺便，其实挺早就到了。她说话的时候，我没怎么抢话，倒觉得时间过得有点快。回来路上风还没停，今天算不错。",
+        "去了"+dateLoc+"。我本来只打算露个面，结果待得比想的久。她看起来比平时精神一点，我也没泼冷水。下次要是有空，也许还能再走一趟。"
+      ];content=arr[v%arr.length];
+    }else if(inviteLoc){
+      const arr=[
+        "约好去"+inviteLoc+"，时间还没到。我嘴上说随便，其实把护腕系好了。别显得太急，也别迟到。到时候看看她来不来。",
+        "今天跟她说好去"+inviteLoc+"。答得挺干脆，回头想想又有点在意。训练时多做了几组，把这事先压下去。到点就去，别让她等。"
+      ];content=arr[v%arr.length];
+    }else if(giftName){
+      let react="这个确实合心意";
+      if(giftLevel==="喜欢")react="算她会挑";
+      else if(giftLevel==="一般")react="不算特别，但也是心意";
+      else if(giftLevel==="不喜欢"||giftLevel==="讨厌")react="实在用不上，不过也不好当面说什么";
+      const arr=[
+        "她送了"+giftName+"。我嘴上随便应了一声，东西倒是收好了。"+react+"。别表现得太高兴，不过她居然记得，我确实有点意外。下次训练多来一组，就当没白收。",
+        "今天收到"+giftName+"。"+react+"。我先放到一边，回头又拿起来看了一眼。这种被人记着的感觉不算坏，但我不想显得太在意。收好就行。"
+      ];content=arr[v%arr.length];
+    }else if(hasIntro){
+      const arr=[
+        "今天河间大道来了个新农夫。拖着大箱子，脸色淡，看着不像能干农活。我嘴上没客气，其实也说不清为什么多看了两眼。要是真留下来，明天说不定还会路过树下。先看看再说。",
+        "新来的农夫站在路边，行李不轻。我先报了名字和住址，话说得随意，心里倒记了一下这张脸。她看起来有点累，不知道能撑几天。不过能来乡下，总比光说不做强。"
+      ];content=arr[v%arr.length];
+    }else if(farmStage){
+      const arr=[
+        "她农场那边到"+farmStage+"了。看着她忙来忙去，脸色还是偏淡，我提醒了别硬撑。重活本来可以喊我，我每天训练，力气够用。嘴上说得随意，其实有点担心。明天路过再问一句。",
+        "农场进度到"+farmStage+"了。她一个人搬这搬那，我看了会儿，还是没忍住说了句别太拼。她应没应我没听清。反正我就在附近，真要帮忙也方便。"
+      ];content=arr[v%arr.length];
+    }else if(unlocked.length){
+      const arr=[
+        "今天去了"+unlocked[0]+"。路不算远，风里有点新味道。以后要是她想去，我也知道怎么走了。训练照旧，达斯迪也没闹。没什么大不了的，日子还长。",
+        "地图上又多认得了"+unlocked[0]+"。地方不算新鲜，但有人一起去的话，大概会不一样。先记着路，回头她要问，我能带她走。"
+      ];content=arr[v%arr.length];
+    }else if(hasTalk||hasTrain||hasBouquet){
+      const arr=[
+        "今天在河间大道练球，达斯迪趴在狗窝旁。她路过时搭了几句话，我嘴上敷衍过去，实际都记得。农场活重，她看起来还是偏瘦。别硬撑就行，重活喊我一声也不是不行。",
+        "照常训练。抛球、接球、再做一组，力气还在。她今天来过，说的话不多，倒让时间过得快了一点。晚上风有点凉，我收了护腕，想着明天她要经过，还可以再问一句农场怎么样。",
+        "今天没什么大事，就是说话、训练、看看达斯迪。她来的时候我装得挺随意，其实注意力一直在那边。这样一天天过也不错，至少不用一个人练球。"
+      ];content=arr[v%arr.length];
+    }else{
+      const arr=[
+        "今天天气"+weather+"，在"+loc+"待了一阵。训练照旧，达斯迪也没闹。她来过的话，我会记得；没来，就先把明天的事想好。没什么大不了的，日子还长。",
+        "平常的一天。做完训练，护腕松下来，风从河间大道那边吹过来。她要是明天路过，我大概还会问一句农场怎么样。别的不多想，先把眼前过好。"
+      ];content=arr[v%arr.length];
+    }
+
+    const kws=[];
+    if(heartEvId){(HEART_EVENT_KW[heartEvId]||[]).forEach(k=>kws.push(k));kws.push("心事件");}
+    if(giftName){kws.push(giftName,giftLevel,"礼物");}
+    if(dateLoc){kws.push(dateLoc,"约会");}
+    else if(inviteLoc){kws.push(inviteLoc,"邀请");}
+    if(missedLoc){kws.push(missedLoc,"失约");}
+    if(hasIntro){kws.push("初遇","新农夫");}
+    if(farmStage){kws.push("农场",farmStage);}
+    if(unlocked.length){unlocked.forEach(x=>kws.push(x));kws.push("地图解锁");}
+    if(hasTalk||hasTrain){kws.push("日常","训练");}
+    if(hasBouquet)kws.push("花束","恋爱");
+    kws.push(loc,entry.relationship||"初识");
+    const seen={},out=[];
+    kws.forEach(k=>{k=String(k||"").trim();if(!k||seen[k])return;seen[k]=1;out.push(k);});
+    ["训练","达斯迪","河间大道"].forEach(fill=>{if(out.length<3&&!seen[fill]){seen[fill]=1;out.push(fill);}});
+    return{content:content,keywords:out.slice(0,6)};
+  }
+
+  function createDiaryForEndedDay(ended){
+    const entry={
+      id:makeDiaryId(),year:ended.year,season:ended.season,day:ended.day,
+      dayKey:ended.year+"-"+ended.season+"-"+ended.day,dayLabel:ended.season+ended.day+"日",
+      weather:ended.weather,heart:ended.heart,relationship:ended.relationship,location:ended.location,
+      events:ended.events.slice(),content:"",keywords:[],source:"local",variantIndex:0,collapsed:false,regenerating:false
+    };
+    const res=generateLocalDiaryContent(entry,0);
+    entry.content=res.content;entry.keywords=res.keywords;
+    (state.diaryEntries||[]).forEach(d=>{d.collapsed=true;});
+    if(!Array.isArray(state.diaryEntries))state.diaryEntries=[];
+    state.diaryEntries.push(entry);
+    if(state.diaryEntries.length>60)state.diaryEntries=state.diaryEntries.slice(-60);
+    if(settings.mode==="api"&&settings.key)rewriteDiaryWithAI(entry,false);
+  }
+
+  /* ============ AI 日记重写 ============ */
+  function buildDiaryAIPrompt(entry){
+    const recent=state.diaryEntries.filter(x=>x.id!==entry.id).slice(-3).reverse().map(x=>"- "+x.dayLabel+"："+truncateText(x.content,100)).join("\n")||"无";
+    return "你是《星露谷物语》里的Alex，请以第一人称写 "+entry.dayLabel+" 的日记。\n"+
+      "要求：\n1. 嘴硬、简短、别扭，像练格球的少年，不文绉绉。\n2. 只写当天真实发生的事，不编造没有发生的事件。\n3. 80—150字。\n"+
+      "4. 正文结束后另起一行写：关键词：词1、词2、词3（3—6个，方便以后搜索，含地点/事件/礼物/人物）\n"+
+      "当天：日期 "+entry.dayLabel+"，天气 "+entry.weather+"，地点 "+entry.location+"，好感 "+entry.heart+"心（"+entry.relationship+"）。\n"+
+      "当天发生："+(entry.events&&entry.events.length?entry.events.join("；"):"平常的一天")+"\n"+
+      "最近日记参考：\n"+recent;
+  }
+  function parseDiaryAIResponse(content,fallbackKeywords){
+    let kws=fallbackKeywords||[];
+    const m=content.match(/(?:关键词|关键字)[:：]\s*(.+)/);
+    if(m){
+      const raw=m[1].trim();
+      const arr=raw.split(/[、,，\s]+/).map(s=>s.trim()).filter(Boolean);
+      if(arr.length)kws=arr.slice(0,6);
+      content=content.replace(m[0],"").trim();
+    }
+    if(kws.length<3){["训练","达斯迪","河间大道"].forEach(k=>{if(kws.length<3&&kws.indexOf(k)<0)kws.push(k);});}
+    return{content:content.trim(),keywords:kws.slice(0,6)};
+  }
+  function rewriteDiaryWithAI(entry,isManual){
+    if(settings.mode!=="api"||!settings.key){if(isManual){localRegenerateDiary(entry);showToast("日记已重新生成");}return;}
+    entry.regenerating=true;
+    if(isManual){saveAll();renderDiaryList();}
+    let endpoint=settings.base.replace(/\/+$/,"")+"/chat/completions";
+    if(settings.proxy)endpoint=settings.proxy+encodeURIComponent(endpoint);
+    const model=(settings.modelSelect||settings.modelInput||"").trim();
+    const messages=[
+      {role:"system",content:"你是Alex，只输出日记正文和关键词行，不要其他解释。"},
+      {role:"user",content:buildDiaryAIPrompt(entry)}
+    ];
+    fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+settings.key},body:JSON.stringify({model:model,messages:messages,temperature:Number(settings.temp)||0.85,stream:false})})
+      .then(res=>{if(!res.ok)throw new Error("HTTP "+res.status);return res.json();})
+      .then(data=>{
+        const content=(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"";
+        const parsed=parseDiaryAIResponse(content,entry.keywords);
+        if(parsed.content.length>10){
+          entry.content=parsed.content;entry.keywords=parsed.keywords;entry.source="ai";
+        }
+        entry.regenerating=false;
+        saveAll();
+        if(document.getElementById("diaryList"))renderDiaryList();
+        if(isManual)showToast("日记已重新生成");
+      })
+      .catch(err=>{
+        entry.regenerating=false;
+        if(isManual){
+          localRegenerateDiary(entry);
+          showToast("AI重写失败，已换本地版本","error");
+        }else{saveAll();}
+      });
+  }
+  function localRegenerateDiary(entry){
+    entry.variantIndex=(entry.variantIndex||0)+1;
+    const res=generateLocalDiaryContent(entry,entry.variantIndex);
+    entry.content=res.content;entry.keywords=res.keywords;entry.source="local";entry.regenerating=false;
+    saveAll();renderDiaryList();
+  }
+  function regenerateDiary(id,ev){
+    if(ev&&ev.stopPropagation)ev.stopPropagation();
+    const entry=state.diaryEntries.find(x=>x.id===id);
+    if(!entry||entry.regenerating)return;
+    if(settings.mode==="api"&&settings.key)rewriteDiaryWithAI(entry,true);
+    else{localRegenerateDiary(entry);showToast("日记已重新生成");}
+  }
+  function toggleDiary(id,ev){
+    if(ev&&ev.stopPropagation)ev.stopPropagation();
+    const entry=state.diaryEntries.find(x=>x.id===id);
+    if(!entry)return;
+    entry.collapsed=!entry.collapsed;saveAll();renderDiaryList();
+  }
+
+  /* ============ 长线记忆注入（事件上下文用 _eventAge 控制有效期） ============ */
+  function buildDiaryMemoryBlock(currentText){
+    const entries=state.diaryEntries||[];
+    const parts=[];
+    parts.push("【Alex长期日记记忆库】");
+    if(!entries.length){parts.push("暂无日记。");}
+    else{
+      const recent=entries.slice(-3).reverse();
+      parts.push("最近日记：");
+      recent.forEach(e=>parts.push("- "+e.dayLabel+"："+truncateText(e.content,120)+"（关键词："+(e.keywords||[]).join("、")+"）"));
+      const old=entries.slice(0,-3);
+      const evCtx=(state._eventAge<=2&&state.currentEvent)?state.currentEvent:"";
+      const ctx=(currentText||"")+" "+(state.location||"")+" "+(state.weather||"")+" "+(state.relationship||"")+" "+evCtx;
+      const scored=old.map(e=>{
+        let score=0;
+        (e.keywords||[]).forEach(k=>{if(k&&ctx.indexOf(k)>=0)score+=3;});
+        if(e.location&&ctx.indexOf(e.location)>=0)score+=2;
+        return{e:e,score:score};
+      }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,2);
+      if(scored.length){
+        parts.push("相关旧日记：");
+        scored.forEach(x=>parts.push("- "+x.e.dayLabel+"："+truncateText(x.e.content,120)+"（关键词："+(x.e.keywords||[]).join("、")+"）"));
+      }
+    }
+    const milestones=(state.triggeredEvents||[]).map(id=>{const ev=HEART_EVENTS.filter(x=>x.id===id)[0];return ev?ev.title:id;}).join("、")||"无";
+    parts.push("核心里程碑：已触发事件="+milestones+"；当前关系="+state.relationship+"（"+state.heart+"心）；当前地点="+state.location);
+    if(state.activeInvite&&state.activeInvite.accepted&&!state.activeInvite.met)parts.push("当前约定：去"+state.activeInvite.location+" "+fmtTime(state.activeInvite.startMinutes));
+    const shortMem=(state.memories||[]).slice(-8).map(m=>"- "+truncateText(m,60)).join("\n");
+    if(shortMem){parts.push("短期记忆：");parts.push(shortMem);}
+    parts.push("要求：回复前先扫描以上日记，保持时间、地点、事件、关系、承诺连续；自然体现记忆，不要机械复述，不编造未发生的事。");
+    return parts.join("\n");
+  }
+
+  /* ============ 聊天历史 ============ */
+  function normalizeCollapse(){
+    const interactive=state.chatHistory.filter(x=>x.type!=="sys-note");
+    const keep=interactive.slice(-2).map(x=>x.id);
+    state.chatHistory.forEach(x=>{if(x.type==="sys-note")return;x.collapsed=keep.indexOf(x.id)<0;});
+  }
+  function collapseAllTurns(){state.chatHistory.forEach(x=>{if(x.type!=="sys-note")x.collapsed=true;});saveAll();renderChatHistory();}
+  function expandRecentTurns(){normalizeCollapse();saveAll();renderChatHistory("bottom");}
+  function expandAllTurns(){state.chatHistory.forEach(x=>{if(x.type!=="sys-note")x.collapsed=false;});saveAll();renderChatHistory();}
+  function toggleTurn(id,ev){
+    if(ev&&ev.target&&ev.target.closest("button"))return;
+    const item=state.chatHistory.find(x=>x.id===id);if(!item||item.type==="sys-note")return;
+    item.collapsed=!item.collapsed;saveAll();renderChatHistory();
+  }
+  function renderTurnBody(turn){
+    let html="";
+    if(turn.narration&&turn.narration.length)turn.narration.forEach(n=>{html+='<div class="msg narr">`'+escapeHtml(n)+'`</div>';});
+    if(turn.dialogues&&turn.dialogues.length)turn.dialogues.forEach(d=>{
+      html+='<div class="msg dialogue"><div class="speaker">▷ Alex | '+escapeHtml(d.time)+'</div><div class="line">「'+escapeHtml(d.text)+'」</div></div>';
+      if(d.action)html+='<div class="msg action">`'+escapeHtml(d.action)+'`</div>';
+    });
+    if(turn.innerOs&&turn.innerOs.length)html+='<div class="msg inner-os">'+escapeHtml(turn.innerOs.join("\n"))+'</div>';
+    return html;
+  }
+  function canRegen(item){return item.type!=="sys-note"&&item.type!=="move";}
+  function makeSummary(item){
+    const first=item.turn&&item.turn.dialogues&&item.turn.dialogues[0]?item.turn.dialogues[0].text:"……";
+    let action=item.payload&&item.payload.label?item.payload.label:(item.userInput?"你："+item.userInput:"……");
+    if(item.userInput&&item.type!=="invite"&&item.type!=="date")action="你："+item.userInput;
+    return (action.length>16?action.slice(0,16)+"…":action)+" ｜ Alex：「"+(first.length>16?first.slice(0,16)+"…":first)+"」";
+  }
+  function renderChatHistory(scrollMode){
+    const log=document.getElementById("chatLog");const oldTop=log.scrollTop;log.innerHTML="";
+    if(!state.chatHistory.length){log.innerHTML='<div class="sys-note">还没有聊天记录。</div>';return;}
+    state.chatHistory.forEach(item=>{
+      if(item.type==="sys-note"){
+        const div=document.createElement("div");div.className="sys-note";
+        div.textContent=(item.turn&&item.turn.text)||item.text||"";
+        log.appendChild(div);return;
+      }
+      const card=document.createElement("div");
+      card.className="turn-card"+(item.collapsed?" collapsed":"");
+      card.dataset.id=item.id;
+      card.innerHTML='<div class="turn-header" onclick="toggleTurn(\''+item.id+'\',event)">'+
+        '<div class="turn-summary"><span class="turn-time">'+escapeHtml(item.dayLabel+" "+item.timeLabel)+'</span><span class="turn-brief">'+escapeHtml(makeSummary(item))+'</span></div>'+
+        '<div class="turn-actions"><button class="btn tiny" onclick="toggleTurn(\''+item.id+'\',event)">'+(item.collapsed?"展开":"收起")+'</button>'+
+        (canRegen(item)?'<button class="btn tiny" onclick="regenerateTurn(\''+item.id+'\',event)">'+(item.regenerating?"生成中…":"↻ 重生成")+'</button>':'')+'</div></div>'+
+        '<div class="turn-body">'+(item.userInput&&item.type!=="invite"&&item.type!=="date"?'<div class="sys-note" style="text-align:left">你：'+escapeHtml(item.userInput)+'</div>':'')+renderTurnBody(item.turn||{})+'</div>';
+      log.appendChild(card);
+    });
+    if(state._thinking){const div=document.createElement("div");div.className="sys-note";div.textContent="Alex 思考中…";log.appendChild(div);}
+    if(scrollMode==="bottom")log.scrollTop=log.scrollHeight;
+    else if(scrollMode){const t=log.querySelector('[data-id="'+scrollMode+'"]');if(t)t.scrollIntoView({block:"center",behavior:"smooth"});}
+    else log.scrollTop=oldTop;
+  }
+  function pushTurn(type,turn,opts){
+    const item={id:makeId(),type:type,dayLabel:state.season+state.day+"日",timeLabel:TIME_LABEL(state.minutes/60),
+      userInput:(opts&&opts.userInput)||"",payload:(opts&&opts.payload)||{},turn:turn,variantIndex:0,collapsed:false,regenerating:false};
+    state.chatHistory.push(item);
+    if(type!=="event"&&typeof state._eventAge==="number") state._eventAge++;
+    normalizeCollapse();item.collapsed=false;saveAll();renderChatHistory("bottom");return item;
+  }
+
+  /* ============ 本地台词 ============ */
+  function getOpeningTurn(v){
+    const variants=[
+      {narration:["春季第一天的河间大道，土路干爽，树影边缘清晰。巴士站方向传来引擎余音，风里有青草和潮土味。","你拖着行李站在路边。房子右边的树下，一个金棕色短发的青年正把护腕往上缠，听见轮子声，抬了头。"],
+       dialogues:[{time:"上午",text:"哦，嘿。你就是新来的那个农夫？",action:"他手停在护腕上，目光从你的箱子扫到你的脸，下巴微抬，嘴角先扯了一下。"},{time:"上午",text:"我叫Alex。河间大道1号，就在那栋房子。",action:"他朝祖父母家的方向偏了偏头，护腕松垮地搭回手腕。"},{time:"上午",text:"你看起来……不像是能干农活的样子。",action:"说完他自己先笑了一声，不算刻薄，更像习惯性的试探。"},{time:"上午",text:"不过你要搬重物，可以来找我。",action:"他抬了抬胳膊，护腕滑下去一截，像在证明自己有力气。"},{time:"上午",text:"……当然，得在我训练结束之后。",action:"他往镇子方向走了两步，又回头看你，脚下没动。"}],
+       innerOs:["新来的","看起来挺瘦","脸色也不太好","不知道能撑几天","不过\n她真的来了","要是她留下","明天\n还会经过这里吗"]},
+      {narration:["河间大道的土路被晨光照得发白，树下的影子斜斜压着路边。轮子碾过碎石的声响传过来。"],
+       dialogues:[{time:"上午",text:"新来的？箱子看着不轻。",action:"他从树下直起身，护腕在腕骨上绕了一半，先看箱子再看你。"},{time:"上午",text:"Alex，住那边。河间大道1号。",action:"他抬手朝房子方向指了指，动作随意。"},{time:"上午",text:"这活计可不是站着看的。",action:"他扯了下嘴角，像在试你，又像只是随口。"},{time:"上午",text:"真要搬不动，喊我。",action:"他补得很轻，视线挪开，像不想把这句话说得太满。"},{time:"上午",text:"前提是我训练完。",action:"他把护腕拉紧，侧过身，留出半步路。"}],
+       innerOs:["新面孔","站得倒稳","脸色淡得像没晒过太阳","不知道能待几天","算了\n先记个脸","要是明天\n还来","再说"]}
+    ];
+    return variants[v%variants.length];
+  }
+  function makeLocalReply(type,userText,v){
+    const idx=typeof v==="number"?v:0,time=TIME_LABEL(state.minutes/60);
+    if(type==="presence"){
+      const arr=[
+        {narration:["河间大道的树影落在他肩上，护腕还没系紧。"],dialogues:[{time:time,text:"你来了？今天走这条路，挺巧。",action:"他把护腕往上拉了一截，视线先扫过你，再落到旁边。"},{time:time,text:"我正准备训练。站远一点，别被球砸到。",action:"他说得像提醒，脚尖却往你的方向偏了一点。"}],innerOs:["她/他\n真的经过","不至于\n这么巧吧","别显得\n在等","先训练"]},
+        {narration:["狗窝边有干草味，Alex正把球往手里收。"],dialogues:[{time:time,text:"又是你。今天倒挺勤快。",action:"他抬眼看过来，护腕勒在腕上，语气听着随意。"},{time:time,text:"我还没练完。你要看就站那边。",action:"他用球点了点侧边空地，自己先转回身。"}],innerOs:["怎么又来了","这句话\n听起来\n像在等","不对\n只是顺路","先练完"]}
+      ];return arr[idx%arr.length];
+    }
+    if(type==="train"){
+      const arr=[
+        {narration:["他把格球在手里转了一圈，抬手抛出，动作干脆。"],dialogues:[{time:time,text:"看好了，这叫标准姿势。",action:"他侧身示范，护腕随手腕一紧，落地后把球接回来。"},{time:time,text:"你要不要试试？不会也没关系。",action:"他把球递过来，语气放轻了一点。"}],innerOs:["她/他\n会接吗","别笑得太明显","要是接不住","我就说\n第一次\n都这样"]},
+        {narration:["球砸在干土上弹起，Alex小跑两步接住，呼吸很稳。"],dialogues:[{time:time,text:"手要这样抬，别用胳膊硬甩。",action:"他站到你侧后方半步，示范了一遍，又很快退开。"},{time:time,text:"试试，砸到也不怪你。",action:"他把球递到你面前，眉毛微挑。"}],innerOs:["别靠太近","先看动作","要是接住了","就夸一句","要是没接住","也别笑"]}
+      ];return arr[idx%arr.length];
+    }
+    const lowHealth=state.subHealth&&state.farmStage<3;
+    const arr=[
+      {narration:[lowHealth?"他看着你有些淡的脸色，眉头轻微动了一下。":"他把护腕调了调，站直听你说话。"],dialogues:[{time:time,text:"你今天看起来有点累。农场活别硬撑。",action:"他嘴上说得随意，目光却在你手腕和肩上停了一瞬。"},{time:time,text:"重活等我来。我每天训练，力气够用。",action:"说完他别开脸，像觉得这话太直接，补了一声轻咳。"}],innerOs:["脸色\n不太好啊","别多管闲事","可是\n她/他\n一个人","搬得动吗","明天\n再看一眼"]},
+      {narration:["河间大道的风从两人之间穿过去，Alex把球夹在臂弯里。"],dialogues:[{time:time,text:"你说话倒直。行，我听着。",action:"他偏了偏头，视线落在你脸上，没有平时那么冲。"},{time:time,text:"不过别站太久，这边风大。",action:"他说完自己先皱了下眉，像觉得后半句多余。"}],innerOs:["她/他\n一直站这儿","我是不是\n太爱接话","算了","多一句\n也没什么","反正\n现在不忙"]},
+      {narration:["他把护腕重新缠好，动作比刚才慢了一些。"],dialogues:[{time:time,text:"农场那边还顺利吗？别光顾着硬撑。",action:"他问得不算熟络，眼神却认真。"},{time:time,text:"有事就过来。我大多在这附近。",action:"他用下巴点了点树下，像给了一个不太明显的承诺。"}],innerOs:["她/他\n看起来\n还是太瘦","问多了\n会怪吧","不过","都住这儿了","照应一下\n也正常","就这样"]}
+    ];return arr[idx%arr.length];
+  }
+  function getGiftReaction(level,v){
+    const idx=typeof v==="number"?v:0,time=TIME_LABEL(state.minutes/60);
+    const texts={
+      "最爱":[{d:"嘿，真棒！我超爱这个。",a:"他把东西接过去，低头多看了一眼，嘴角没压住。",os:["她/他\n居然记得","不行\n不能太高兴","这个真的不错","下次多练一组","先收好\n别弄丢了"]},{d:"这……你从哪弄来的？谢了。",a:"他手指收紧了些，眼神在礼物和你脸上来回一遍。",os:["真没想到","居然\n是给我的","别表现\n太明显","先放好","这个\n得留着"]}],
+      "喜欢":[{d:"哦，谢了，我挺喜欢的。",a:"他掂了掂手里的东西，语气随意，眼神却缓下来。",os:["还行\n确实不错","她/他\n是有心的吧","算了\n别多想","今天\n心情不错"]},{d:"不错，正好用得上。",a:"他把东西收进兜里，动作比刚才利落。",os:["挺实用","她/他\n倒会挑","不用\n说太多","收好就行"]}],
+      "一般":[{d:"嗯，谢了。",a:"他把东西收下，点了点头，没有多说什么。",os:["普通东西","不过\n是人家送的","至少\n说声谢谢","放着吧"]},{d:"行，我收下了。",a:"他接过东西，在手里停了一瞬，又放到一边。",os:["不算喜欢","但也不好\n拒绝","她/他\n应该花了心思","算了"]}],
+      "不喜欢":[{d:"呃……这个我不太用得上。",a:"他皱了皱眉，还是接了过去，手指换了个拿法。",os:["这什么","完全不搭","算了\n收下吧","下次换个别的"]},{d:"嗯……先放着吧，谢了。",a:"他尽量把表情放平，把东西放到远一点的位置。",os:["真用不上","别让她/他\n难堪","说得太直\n不好","就这样"]}],
+      "讨厌":[{d:"……你认真的？",a:"他把东西拿远了一点，嘴角绷住，像在忍什么。",os:["这玩意\n谁送的","真够呛","她/他\n故意的吗","算了\n不发作"]},{d:"这个……我真不行。",a:"他别过脸，把东西放到一边，手在裤缝上蹭了一下。",os:["受不了","但别吵","她/他\n也许不懂","以后\n再提一句"]}]
+    };
+    const t=(texts[level]||texts["一般"])[idx%2];
+    return{narration:[],dialogues:[{time:time,text:t.d,action:t.a}],innerOs:t.os};
+  }
+  function getEventScript(id,v){
+    const idx=typeof v==="number"?v:0,time=TIME_LABEL(state.minutes/60);
+    const scripts={
+      e2:[{narration:["海滩阳光很亮，沙踩下去发软，Alex拿着格球朝你抛过来。"],dialogues:[{time:time,text:"不错的尝试！接着！",action:"他笑着把球捡回来，在手里转了半圈。"},{time:time,text:"我以后可是要进职业队的。你觉得呢？",action:"他站直了，胸口微微挺着，等你回答。"}],innerOs:["她/他\n会怎么答","希望是\n相信我","别露出来","就随口一问"]},{narration:["海浪推上来一层白沫，Alex在沙滩上颠着球，看见你就抬手示意。"],dialogues:[{time:time,text:"来得正好，帮我传一球。",action:"他把球抛过来，自己退开两步，摆好接球的架势。"},{time:time,text:"我会进职业队的。你信不信？",action:"他接住球，抬眼看你，语气像玩笑，眼神却认真。"}],innerOs:["她/他\n会不会\n觉得我吹牛","先问出口","真听到\n再说","其实\n挺想她/他信"]}],
+      e4:[{narration:["狗窝旁有干草味，Alex蹲着和达斯迪说话，听见脚步猛地停了。"],dialogues:[{time:time,text:"……你听到了？",action:"他慢慢站起来，手还搭在狗窝边，肩膀有点僵。"},{time:time,text:"我爸以前酗酒，骂我废物，后来走了。",action:"他说得很快，视线看着达斯迪，没看你。"},{time:time,text:"过去的就让它过去。我不需要同情。",action:"他清了清嗓子，偏头去叫达斯迪，把话题岔开。"}],innerOs:["怎么\n正好被撞见","不想让人\n看见这些","她/他\n会可怜我吗","别\n我不要"]},{narration:["达斯迪趴在窝边摇尾巴，Alex的手停在它背上，听见脚步声后没有立刻回头。"],dialogues:[{time:time,text:"你站那儿多久了？",action:"他转过身，脸上的表情收得很快，像来不及藏好。"},{time:time,text:"以前家里那些事，没什么好说的。",action:"他压低声音，手指无意识地捏紧了狗毛。"},{time:time,text:"行了，别用那种眼神看我。",action:"他扯了下嘴角，把话头推开，转身去拍达斯迪的背。"}],innerOs:["不该\n让人听见","她/他\n会怎么想","不要同情","我自己\n能处理","快换个话题","别站着\n不动"]}],
+      e5:[{narration:["Alex家书柜前，他站了很久，手指在书脊上停着没动。"],dialogues:[{time:time,text:"我一本书都没读过。",action:"他回头看你，表情比平时认真。"},{time:time,text:"没文化，过不上好日子。我真没用。",action:"说完他低下头，像是把这句话忍了很久。"}],innerOs:["原来\n我也可以\n承认","别安慰我","不对\n还是\n想听点什么","书柜\n这么高"]},{narration:["屋里很静，书柜的木板有旧木头的味道，Alex的手指在书脊上滑过去又停住。"],dialogues:[{time:time,text:"这些字，我看两眼就犯困。",action:"他扯了下嘴角，笑意没到眼里。"},{time:time,text:"光练球，真的够吗？",action:"他低声问完，自己先避开了你的视线。"}],innerOs:["真没用","这话\n说出来\n更难听","她/他\n会不会\n觉得我笨","别急着\n回答","让我\n先站会儿"]}],
+      e6:[{narration:["屋里有举重器材的金属味，Alex停下动作，汗顺着额角下来。"],dialogues:[{time:time,text:"也许我根本不是做职业运动员的料。",action:"他拿毛巾擦了把脸，声音比平时低。"},{time:time,text:"之前对你态度不好。谢谢你没生气。",action:"他把毛巾搭在肩上，看着地面，说得很慢。"}],innerOs:["道歉\n比举重\n还累","她/他\n真的\n没走","那我就\n再练","明天\n早点起"]},{narration:["举重器材放回架子，发出轻轻一声碰撞。Alex站在窗边，没有立刻继续。"],dialogues:[{time:time,text:"之前是我说话太冲。",action:"他侧过脸，手在毛巾边上停了一下。"},{time:time,text:"你还愿意搭理我，我记着。",action:"说完他重新去搬器械，动作比刚才稳。"}],innerOs:["说开了","反而\n松一点","不能再\n像以前","她/他\n给面子","我就\n得接住","再练"]}],
+      e8:[{narration:["海滩上只有潮声。Alex独自坐着，肩膀在抖，听见脚步才慌忙别过脸。"],dialogues:[{time:time,text:"今天……是我妈离开的日子。",action:"他抹了把脸，把一只旧音乐盒从身边拿起来。"},{time:time,text:"我小时候不懂事，没来得及说谢谢。",action:"音乐盒打开，细小的旋律混在海风里，他低头听着。"}],innerOs:["她/他\n看见我哭了","丢人","可是\n音乐盒\n响起来","别告诉\n别人","就这一次"]},{narration:["海风把沙粒吹到鞋边，Alex坐在礁石旁，音乐盒的盖子半开着。"],dialogues:[{time:time,text:"每年这天，我都会来。",action:"他的声音被潮声压得很轻，手指搭在盒沿上。"},{time:time,text:"她以前总陪我在这里玩球。",action:"他低头看着音乐盒，眼睫湿着，没再抬眼。"}],innerOs:["她/他\n坐过来了","别问太多","这曲子\n还是老样子","让我\n听完","别急着\n走"]}],
+      e10:[{narration:["星之果实餐吧包间里灯很暖，格斯拉的小提琴声低低贴着墙走。"],dialogues:[{time:time,text:"从第一次见你，我就记住了。",action:"Alex把杯子推开，坐直，手指在桌沿蹭了一下。"},{time:time,text:"以前我不承认。现在，我想听你的答案。",action:"他抬眼看你，平时那副得意全没了，只剩紧张。"}],innerOs:["话\n说出口了","收不回来","她/他\n要是拒绝","我就先道歉","等她/他\n开口"]},{narration:["包间外的脚步远去，桌上烛光晃了一下，Alex把椅子往前挪了半寸。"],dialogues:[{time:time,text:"我不想再绕了。",action:"他停了停，像在给下一句留力气。"},{time:time,text:"我喜欢你。你怎么想？",action:"说完他盯着桌面，指节微微发白。"}],innerOs:["这次\n不躲","真话\n说出来\n这么重","她/他\n别不说话","给我个\n痛快","行不行"]}],
+      e14:[{narration:["餐吧里屋被改成格球观赛室，电视亮着，肯特和谢恩坐在边上。"],dialogues:[{time:time,text:"职业梦可能实现不了。但现在，我很幸福。",action:"Alex站在电视旁，胳膊搭在椅背上，说得很平。"},{time:time,text:"这也算实现它的一种方式。",action:"他看向你，嘴角很稳。"}],innerOs:["原来\n不用一直\n证明","有人在\n身边","这样\n也不错","这次\n我不是\n一个人"]},{narration:["电视里球赛正到紧要处，屋里几个人都没出声，Alex回头看见你站在门边。"],dialogues:[{time:time,text:"来，坐这儿。位置给你留着。",action:"他拉过一把椅子，拍了下椅背。"},{time:time,text:"以前总想往外跑。现在这样，也挺好。",action:"他说完转回去看电视，肩膀松着。"}],innerOs:["她/他\n来了","这屋子\n才像\n回事","梦换了\n样子","也没关系","都在这儿","挺好"]}]
+    };
+    const arr=scripts[id];if(!arr)return null;return arr[idx%arr.length];
+  }
+  function makeInviteTurn(loc,v){
+    const idx=typeof v==="number"?v:0,time=TIME_LABEL(state.minutes/60);
+    const lines={
+      "海滩":["行，去海滩。我正好练练传球。","海滩？可以，别嫌晒。"],
+      "星之果实餐吧":["晚上去餐吧？行，我早点占位。","餐吧啊……行，我请你看球。"],
+      "餐吧里屋":["里屋？行，位置给你留着。","去里屋看球？走。"],
+      "温泉":["温泉？……行吧，正好放松。","温泉啊，行，别泡太久。"],
+      "深山":["深山？行，我带你走条稳点的路。","山路我熟，走吧。"],
+      "煤矿森林":["森林？行，别走太深。","去林子里走走？可以。"],
+      "农场":["去你农场？行，我看看有没有重活。","农场啊，行，我帮你搬点东西。"],
+      "狗窝":["去狗窝那边？行，达斯迪也在。","行，我去拿球。"],
+      "河间大道":["就在河间大道走走？行。","大道上？行，我正好松松肩。"],
+      "鹈鹕镇":["去镇上转一圈？行。","镇上？可以，我正好买点东西。"],
+      "Alex家":["去我家？……行，别嫌乱。","家里坐坐？行。"]
+    };
+    const arr=lines[loc]||["行，一起去。","可以，走。"];
+    return{narration:["河间大道附近的风换了方向，Alex听完，护腕在手腕上转了一下。"],dialogues:[{time:time,text:arr[idx%2],action:"他把球夹到臂弯里，下巴微抬，嘴角先扯了一下又压回去。"},{time:time,text:"那就说定了。你可别放我鸽子。",action:"他抬眼看你，语气像玩笑，脚尖已经转向那边。"}],innerOs:["她/他\n主动约我","先答应","别显得\n太急","训练\n可以晚点","去"+loc+"\n倒不错","别忘\n时间"]};
+  }
+  function makeDateTurn(loc,v){
+    const idx=typeof v==="number"?v:0,time=TIME_LABEL(state.minutes/60);
+    const scenes={
+      "海滩":{n:["海风把沙吹平，Alex抱着格球站在滩边，阳光落在他肩上。"],d:["来了？我还以为你要迟到。","站着干嘛，过来传球。"],a:["他把球抛过来，自己退开两步，摆好架势。","他笑了一下，很快又收住。"]},
+      "星之果实餐吧":{n:["星之果实餐吧里灯很暖，木桌边有小提琴声贴着墙走。"],d:["坐吧，我留了靠里的位置。","今天这顿算我的，别客气。"],a:["Alex把菜单推到你面前，手指在桌沿停了一下。","他清了清嗓子，视线落在你脸上。"]},
+      "餐吧里屋":{n:["里屋电视亮着，格球纪念品挂满半面墙，屋里有人低声看球。"],d:["坐这儿，位置给你留着。","这球赛正到关键，别眨眼。"],a:["他拉过椅子拍了拍椅背，自己先坐回电视旁。","说到球队时，他肩膀松着。"]},
+      "温泉":{n:["温泉雾气贴在窗上，健身房铁器声低低传出来。"],d:["别站门口，进来。","这地方冬天来最舒服。"],a:["Alex把毛巾搭在肩上，回头看了你一眼。","雾气让他的声音听着比平时轻。"]},
+      "深山":{n:["山路有回声，Alex走在前半步，回头确认你跟得上。"],d:["慢点，这边石头松。","你体力行不行？不行就歇会儿。"],a:["他放慢脚步，手在旁边的树干上扶了一下。","山风把他额前的头发吹乱了。"]},
+      "煤矿森林":{n:["林子里树叶厚，Alex放慢脚步，听着周围动静。"],d:["就走到这儿，再深容易迷路。","林子里凉，别站太久。"],a:["他折了一根枯枝在地上拨了拨，侧耳听了一会儿。","阳光从树叶缝里落在他肩上。"]},
+      "农场":{n:["农场土腥味混着草味，Alex站在田边挽起袖子。"],d:["这些我来搬，你歇着。","你这地清得还行，比我想的强。"],a:["他弯腰去搬箱子，护腕勒紧，动作很利落。","搬完他直起身，拍了拍手上的土。"]},
+      "狗窝":{n:["狗窝边有干草味，达斯迪听见脚步先摇起尾巴。"],d:["达斯迪，过来。","它比你会迎人。"],a:["Alex蹲下去揉了揉达斯迪的背，抬眼笑了一下。","狗尾巴扫过干草，发出细响。"]},
+      "河间大道":{n:["河间大道的树影斜着落在路面上，风从晾衣绳那边过来。"],d:["就走到前面拐角？","大道上没什么人，正好。"],a:["他把护腕紧了紧，和你并肩往前走。","影子在土路上并成两道。"]},
+      "鹈鹕镇":{n:["镇广场晒得发亮，Alex在长椅边等你，手里转着球。"],d:["来了？走，绕一圈。","镇上今天挺热闹。"],a:["他把球夹在腋下，抬下巴示意前面。","路过的镇民看了你们一眼。"]},
+      "Alex家":{n:["Alex家屋里有书柜和举重器材的味道，窗外是河间大道。"],d:["随便坐，别碰那堆书。","我刚练完，屋里有点乱。"],a:["他把器材往旁边挪了挪，给你腾出位置。","说完他别开眼，像有点不自在。"]}
+    };
+    const sc=scenes[loc]||scenes["河间大道"];
+    return{narration:sc.n,dialogues:[{time:time,text:sc.d[idx%sc.d.length],action:sc.a[idx%sc.a.length]},{time:time,text:"……今天出来，还不赖。",action:"他语气很轻，视线没直接落在你脸上。"}],innerOs:["她/他\n真的来了","原来\n约出来\n是这样","别只顾\n看","多说点\n什么","时间\n过得\n有点快","下次\n还能\n再来吗"]};
+  }
+
+  /* ============ 渲染 ============ */
+  function renderAll(){checkMapUnlocks();renderStatusBar();renderSceneSub();renderPortraitControls();renderTab();updateMapDot();}
+  function renderStatusBar(){
+    let inviteChip="";
+    if(state.activeInvite&&state.activeInvite.accepted&&!state.activeInvite.met){
+      inviteChip='<span class="chip">约会：<b>'+state.activeInvite.location+' '+fmtTime(state.activeInvite.startMinutes)+'</b></span>';
+    }
+    document.getElementById("statusBar").innerHTML=
+      '<span class="chip"><b>'+state.season+state.day+'日</b> · '+TIME_LABEL(state.minutes/60)+' '+fmtTime(state.minutes)+' · '+state.weather+' · '+state.location+'</span>'+
+      '<span class="chip">Alex：<b>'+getAlexLocationText()+'</b></span>'+
+      '<span class="chip"><b>'+state.heart+'心</b> | '+state.affection+'/3500 | '+state.relationship+'</span>'+
+      '<span class="chip">今日对话：<b>'+(state.talkedToday?"是":"否")+'</b> | 本周礼物：<b>'+state.giftsThisWeek+'/2</b></span>'+inviteChip+
+      '<span class="chip">模式：<b>'+(settings.mode==="api"?"AI "+(settings.modelSelect||settings.modelInput):"本地剧情")+'</b></span>';
+  }
+  function renderSceneSub(){document.getElementById("sceneSub").textContent=state.season+"季"+state.day+"日 "+TIME_LABEL(state.minutes/60)+" · "+state.weather+" · "+state.location+" · Alex在"+getAlexLocationText();}
+  function renderPortraitControls(){
+    document.getElementById("exprButtons").innerHTML=EXPRESSIONS.map(e=>'<button class="btn small '+(state.expression===e?"active":"")+'" onclick="setExpression(\''+e+'\')">'+EXP_LABEL[e]+'</button>').join("");
+    applyExpressionFilter();
+  }
+  function setExpression(exp){state.expression=exp;saveAll();renderPortraitControls();}
+
+  let rawPortraitDataUrl=store.get("stardew_alex_portrait")||"";
+  let blendEnabled=true;
+  const portraitFileEl=document.getElementById("portraitFile");
+  const portraitImgEl=document.getElementById("portraitImg");
+  const portraitPhEl=document.getElementById("portraitPlaceholder");
+  function initPortrait(){
+    if(rawPortraitDataUrl){portraitImgEl.src=rawPortraitDataUrl;portraitImgEl.style.display="block";portraitPhEl.style.display="none";portraitImgEl.classList.toggle("blend",blendEnabled);applyExpressionFilter();}
+  }
+  function applyExpressionFilter(){
+    if(portraitImgEl.style.display==="none")return;
+    const map={normal:"brightness(1) contrast(1)",smile:"brightness(1.04) saturate(1.08)",awkward:"brightness(.97) saturate(.92) translateX(2px)",serious:"contrast(1.08) brightness(.98)",sad:"grayscale(.25) brightness(.92)",shy:"brightness(1.02) sepia(.12) saturate(.95)"};
+    portraitImgEl.style.filter=map[state.expression]||"";
+  }
+  portraitFileEl.addEventListener("change",function(e){
+    const file=e.target.files&&e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=function(){
+      const img=new Image();
+      img.onload=function(){
+        try{
+          const maxW=1000;
+          let w=img.naturalWidth,h=img.naturalHeight;
+          if(w>maxW){h=Math.round(h*maxW/w);w=maxW;}
+          const canvas=document.createElement("canvas");
+          canvas.width=w;canvas.height=h;
+          canvas.getContext("2d").drawImage(img,0,0,w,h);
+          const dataUrl=canvas.toDataURL("image/png");
+          rawPortraitDataUrl=dataUrl;
+          const ok=store.set("stardew_alex_portrait",dataUrl);
+          if(!ok) showToast("立绘太大，无法保存到本地（刷新后需重新导入）。本次仍可使用。","error");
+          initPortrait();
+        }catch(err){
+          rawPortraitDataUrl=reader.result;
+          try{store.set("stardew_alex_portrait",rawPortraitDataUrl);}catch(e2){}
+          initPortrait();
+        }
+      };
+      img.onerror=function(){showErr("图片读取失败，请换一张 JPG/PNG 再试。");};
+      img.src=reader.result;
+    };
+    reader.onerror=function(){showErr("图片读取失败，请换一张 JPG/PNG 再试。");};
+    reader.readAsDataURL(file);
+  });
+  function toggleBlend(){blendEnabled=!blendEnabled;portraitImgEl.classList.toggle("blend",blendEnabled);document.getElementById("btnBlend").textContent="白底融合："+(blendEnabled?"开":"关");}
+  function cutoutWhiteBg(){
+    if(!portraitImgEl.src){showToast("请先导入立绘。");return;}
+    if(!portraitImgEl.naturalWidth||!portraitImgEl.naturalHeight){showToast("图片还没加载完，稍等再试。");return;}
+    try{
+      const canvas=document.createElement("canvas");
+      const w=portraitImgEl.naturalWidth,h=portraitImgEl.naturalHeight;
+      canvas.width=w;canvas.height=h;
+      const ctx=canvas.getContext("2d");ctx.drawImage(portraitImgEl,0,0,w,h);
+      const data=ctx.getImageData(0,0,w,h);
+      for(let i=0;i<data.data.length;i+=4){
+        const r=data.data[i],g=data.data[i+1],b=data.data[i+2];
+        if(r>238&&g>238&&b>238)data.data[i+3]=0;
+      }
+      ctx.putImageData(data,0,0);
+      rawPortraitDataUrl=canvas.toDataURL("image/png");
+      const ok=store.set("stardew_alex_portrait",rawPortraitDataUrl);
+      if(!ok) showToast("抠图结果太大，无法保存到本地（刷新后需重新导入）。本次仍可使用。","error");
+      initPortrait();
+    }catch(err){showErr("自动抠图在当前浏览器受限，可直接使用白底融合。");}
+  }
+  function resetPortrait(){rawPortraitDataUrl="";store.remove("stardew_alex_portrait");portraitImgEl.style.display="none";portraitPhEl.style.display="block";}
+
+  let activeTab="map";
+  document.getElementById("tabs").addEventListener("click",function(e){
+    const btn=e.target.closest(".tab");if(!btn)return;
+    activeTab=btn.dataset.tab;
+    document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===btn));
+    if(activeTab==="map"){state.mapSeen=state.unlockedLocations.slice();saveAll();updateMapDot();}
+    renderTab();
+  });
+  function renderTab(){
+    const body=document.getElementById("tabBody");
+    if(activeTab==="map")body.innerHTML=renderMapTab();
+    else if(activeTab==="gift")body.innerHTML=renderGiftTab();
+    else if(activeTab==="farm")body.innerHTML=renderFarmTab();
+    else if(activeTab==="events")body.innerHTML=renderEventsTab();
+    else body.innerHTML=renderSaveTab();
+  }
+  function renderMapTab(){
+    const cur=state.location,alexLoc=getAlexScheduleLocation();
+    const cluster=["河间大道","狗窝","Alex家"];
+    let html='<div class="section-title">地图</div><div class="small-text">地图会随红心、季节和剧情解锁新地点。Alex 当前在：<b>'+getAlexLocationText()+'</b></div><div class="map-grid" style="margin-top:8px;">';
+    Object.keys(LOCATIONS).forEach(k=>{
+      const unlocked=state.unlockedLocations.indexOf(k)>=0,isCurrent=cur===k;
+      const reallyHere=unlocked&&alexLoc===k;
+      const nearbyHere=unlocked&&!reallyHere&&cluster.indexOf(alexLoc)>=0&&cluster.indexOf(k)>=0;
+      if(!unlocked)html+='<div class="map-card locked"><div class="map-head"><b>？？？</b><span class="tag">未解锁</span></div><div class="small-text">线索：'+escapeHtml(LOCATIONS[k].hint)+'</div></div>';
+      else html+='<div class="map-card"><div class="map-head"><b>'+escapeHtml(k)+'</b>'+
+        (isCurrent?'<span class="tag current">当前位置</span>':'')+
+        (reallyHere?'<span class="tag alex">Alex在这里</span>':'')+
+        (nearbyHere?'<span class="tag alex">Alex在附近</span>':'')+
+        '</div><div class="small-text">'+escapeHtml(getLocationDesc(k))+'</div><div style="margin-top:6px;">'+
+        (!isCurrent?'<button class="btn small primary" onclick="moveTo(\''+k+'\')">前往</button>':'<span class="small-text">你就在这里</span>')+
+        '</div></div>';
+    });
+    return html+'</div>';
+  }
+  function moveTo(loc){
+    if(state.unlockedLocations.indexOf(loc)<0){showToast("【"+loc+"】还没有解锁。");return;}
+    if(loc===state.location){showToast("你已经在"+loc+"。");return;}
+    state.location=loc;
+    advanceTime(20,true);
+    showToast("你来到【"+loc+"】。耗时约20分钟。");
+    pushTurn("move",{narration:[getLocationDesc(loc)||"周围的空气换了味道。"],dialogues:[],innerOs:[]},{payload:{label:"前往"+loc}});
+    if(state.activeInvite&&state.activeInvite.accepted&&!state.activeInvite.met&&state.activeInvite.location===loc&&state.day===state.activeInvite.day&&state.season===state.activeInvite.season&&state.minutes>=state.activeInvite.startMinutes-20&&state.minutes<=state.activeInvite.endMinutes+15)completeDate();
+    else if(getAlexScheduleLocation()===loc||(loc==="河间大道"&&getAlexScheduleLocation()==="河间大道"))pushTurn("presence",makeLocalReply("presence","",0),{payload:{label:"遇见Alex"}});
+    saveAll();renderAll();
+  }
+  function completeDate(){
+    const inv=state.activeInvite;if(!inv)return;
+    inv.met=true;inv.completed=true;addAffection(20);
+    pushTurn("date",makeDateTurn(inv.location,0),{payload:{dateLocation:inv.location,label:"在"+inv.location+"约会"}});
+    state.memories.push("和Alex在"+inv.location+"约会。");
+    logTodayEvent("和Alex在"+inv.location+"约会");
+    state.activeInvite=null;saveAll();showToast("约会完成：好感 +20");renderAll();
+  }
+  function openInviteModal(){
+    if(!isAlexNearby()){showToast("Alex现在不在附近（他在"+getAlexLocationText()+"）。先去找他。");return;}
+    if(state.activeInvite){showToast("今天已经有约定了。先赴约。");return;}
+    const el=document.getElementById("inviteList");
+    el.innerHTML=Object.keys(LOCATIONS).filter(k=>state.unlockedLocations.indexOf(k)>=0).map(k=>{
+      const ev=evaluateInvite(k);
+      return '<div class="list-item"><div><div><b>'+escapeHtml(k)+'</b> <span class="tag">'+getAlexPref(k)+'</span></div><div class="meta">'+(ev.ok?"可以邀请":escapeHtml(ev.reason))+'</div></div><button class="btn small '+(ev.ok?"primary":"")+'" '+(ev.ok?"":"disabled")+' onclick="inviteToLocation(\''+k+'\')">邀请</button></div>';
+    }).join("");
+    document.getElementById("inviteModal").classList.add("open");
+  }
+  function closeInviteModal(){document.getElementById("inviteModal").classList.remove("open");}
+  function inviteToLocation(loc){
+    const ev=evaluateInvite(loc);if(!ev.ok){showToast(ev.reason,"error");return;}
+    const start=state.minutes+20,end=start+60;
+    state.activeInvite={location:loc,day:state.day,season:state.season,startMinutes:start,endMinutes:end,accepted:true,met:false,completed:false,missed:false};
+    state.inviteHistory.push({loc:loc,day:state.dayLabel,start:start});
+    if(!state.inviteBonusToday){addAffection(15);state.inviteBonusToday=true;}
+    pushTurn("invite",makeInviteTurn(loc,0),{payload:{inviteLocation:loc,label:"邀请去"+loc}});
+    state.memories.push("邀请Alex去"+loc+"，他答应了。约定 "+fmtTime(start));
+    logTodayEvent("邀请Alex去"+loc);
+    closeInviteModal();saveAll();renderAll();showToast("已约好：前往【"+loc+"】约会（"+fmtTime(start)+"）");
+  }
+
+  function renderGiftTab(){
+    return '<div class="section-title">每周送礼：'+state.giftsThisWeek+'/2</div><div class="small-text">最爱：完美早餐、鲑鱼晚餐、五彩碎片、兔子的脚、珍珠、黄金南瓜。</div><div class="field" style="margin-top:8px"><label>选择礼物</label><select id="giftSelect">'+Object.keys(GIFTS).map(i=>'<option value="'+i+'">'+i+'（'+GIFTS[i].level+'）</option>').join("")+'</select></div><button class="btn primary" onclick="giveGift()">送出礼物</button>';
+  }
+  function giveGift(){
+    if(state.giftsThisWeek>=2){showToast("本周送礼次数已满（2/2）。");return;}
+    const name=document.getElementById("giftSelect").value,g=GIFTS[name];
+    state.giftsThisWeek++;
+    const isBirthday=state.season==="夏"&&state.day===13;
+    const delta=g.score*(isBirthday?8:1);
+    addAffection(delta);
+    state.memories.push("送Alex「"+name+"」（"+g.level+"），好感+"+delta);
+    logTodayEvent("送Alex「"+name+"」（"+g.level+"）");
+    pushTurn("gift",getGiftReaction(g.level,0),{payload:{giftName:name,giftLevel:g.level,label:"送出「"+name+"」"}});
+    advanceTime(10,true);
+    renderAll();
+  }
+  function renderFarmTab(){
+    const stages=["荒地","清理中","初步种植","稳定运转"],pct=Math.min(100,(state.farmStage/3)*100);
+    return '<div class="section-title">轻量农场进度：'+stages[state.farmStage]+'</div><div class="progress"><i style="width:'+pct+'%"></i></div><div class="small-text">体力：'+state.stamina+'/100 ｜ 亚健康：'+(state.subHealth?"是（劳作耗时更长）":"否")+' ｜ 金钱：'+state.money+'</div><div class="section-title">劳作</div><button class="btn primary" onclick="doFarmWork(30)">清理/翻地（-30体力）</button><button class="btn" style="margin-top:6px" onclick="rest()">休息恢复体力</button>';
+  }
+  function doFarmWork(cost){
+    if(state.stamina<cost){showToast("体力不够了，你喘得厉害，手腕也有点酸。先休息吧。");return;}
+    state.stamina-=cost;
+    const timeCost=state.subHealth?90:60;
+    const gain=60+state.farmStage*40;
+    state.money+=gain;
+    if(Math.random()<0.6&&state.farmStage<3){state.farmStage++;if(state.farmStage===3)state.subHealth=false;}
+    const stageName=["荒地","清理中","初步种植","稳定运转"][state.farmStage];
+    state.memories.push("在农场劳作，进度到「"+stageName+"」，收入"+gain+"金");
+    logTodayEvent("农场劳作，进度到"+stageName);
+    advanceTime(timeCost,true);
+    showToast("劳作完成。耗时"+timeCost+"分钟，体力-"+cost+"，金钱+"+gain+"。");
+    saveAll();renderAll();
+  }
+  function rest(){state.stamina=Math.min(100,state.stamina+40);advanceTime(60);showToast("你歇了一会儿，呼吸慢慢平下来。");renderAll();}
+  function renderEventsTab(){
+    return '<div class="section-title">红心事件追踪</div><div class="small-text">当前好感：'+state.affection+'/3500（'+state.heart+'心 · '+state.relationship+'）</div>'+
+      HEART_EVENTS.map(ev=>{const done=state.triggeredEvents.indexOf(ev.id)>=0,can=!done&&state.heart>=ev.heart&&ev.cond(state);
+      return '<div class="list-item"><div><div><b>'+ev.title+'</b> '+(done?"✅":"")+'</div><div class="meta">条件：'+ev.hint+'</div></div><button class="btn small '+(can?"primary":"")+'" '+(done||!can?"disabled":"")+' onclick="tryTriggerHeartEvent(\''+ev.id+'\')">'+(done?"已完成":(can?"触发":"未满足"))+'</button></div>';}).join("")+
+      '<div class="section-title">关系推进</div><button class="btn '+(state.heart>=8&&!state.bouquet?"primary":"")+'" '+(state.heart<8||state.bouquet?"disabled":"")+' onclick="giveBouquet()">8心：送花束确认恋爱</button>';
+  }
+  function giveBouquet(){
+    state.bouquet=true;state.dating=true;checkRelationshipStage();
+    logTodayEvent("送花束确认恋爱");
+    pushTurn("event",{narration:["河间大道的风把花束包装吹得轻响。"],dialogues:[{time:TIME_LABEL(state.minutes/60),text:"……你确定是给我的？",action:"他把花束抱在怀里，耳根有点热，视线落在旁边的树上。"}],innerOs:["她/他\n真的送了","我该怎么回话","别说错","这花\n不能弄坏","原来\n我也能\n被人选"]},{payload:{eventId:"bouquet",label:"送花束确认恋爱"}});
+    saveAll();renderAll();
+  }
+  function tryTriggerHeartEvent(forceId){
+    for(const ev of HEART_EVENTS){
+      if(forceId&&ev.id!==forceId)continue;
+      if(state.triggeredEvents.indexOf(ev.id)>=0)continue;
+      if(state.heart<ev.heart)continue;
+      if(ev.cond(state)){runHeartEvent(ev.id);return;}
+    }
+    showToast("当前没有满足条件的红心事件。检查季节、天气、时间和地点。");
+  }
+  function runHeartEvent(id){
+    state.currentEvent=id;
+    state._eventAge=0;
+    if(state.triggeredEvents.indexOf(id)<0)state.triggeredEvents.push(id);
+    const ev=HEART_EVENTS.filter(e=>e.id===id)[0];
+    pushTurn("event",getEventScript(id,0),{payload:{eventId:id,label:ev?ev.title:"红心事件"}});
+    state.memories.push("触发事件："+(ev?ev.title:id));
+    logTodayEvent("触发事件："+(ev?ev.title:id));
+    const bonus=ev?Math.max(20,ev.heart*10):20;
+    addAffection(bonus);
+    saveAll();renderAll();
+  }
+
+  function renderSaveTab(){
+    return '<div class="section-title">存档操作</div><button class="btn primary" onclick="exportSave()">导出存档 JSON</button><button class="btn" style="margin-left:6px" onclick="document.getElementById(\'importFile\').click()">导入存档</button><input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importSave(event)"><button class="btn danger" style="margin-top:8px" onclick="resetGame()">重置游戏</button><div class="section-title">当前摘要</div><div class="small-text">时间：'+state.season+state.day+'日 '+fmtTime(state.minutes)+'<br>地点：'+state.location+'<br>好感：'+state.affection+'/3500（'+state.heart+'心）<br>已解锁地点：'+state.unlockedLocations.length+'<br>日记数：'+(state.diaryEntries?state.diaryEntries.length:0)+'<br>历史轮次：'+state.chatHistory.filter(x=>x.type!=="sys-note").length+'</div>';
+  }
+  function exportSave(){
+    const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="alex_save_"+state.season+state.day+".json";a.click();
+  }
+  function importSave(e){
+    const f=e.target.files&&e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=function(){
+      try{
+        const imported=JSON.parse(r.result);
+        if(!imported||typeof imported!=="object"){showToast("存档文件损坏。","error");return;}
+        const oldVersion=imported.schemaVersion||1;
+        state=imported;
+        ensureStateDefaults();
+        normalizeCollapse();
+        saveAll();
+        renderAll();
+        renderChatHistory("bottom");
+        const msg=oldVersion<state.schemaVersion?"（已从 v"+oldVersion+" 迁移到 v"+state.schemaVersion+"）":"";
+        showToast("存档已导入。"+msg);
+      }catch(err){showToast("存档读取失败。","error")}
+    };r.readAsText(f);
+  }
+  function resetGame(){
+    if(!confirm("确定重置当前存档吗？"))return;
+    state=JSON.parse(JSON.stringify(DEFAULT_STATE));saveAll();renderAll();startOpening();
+  }
+
+  /* ============ 日记弹窗 UI ============ */
+  let diarySearchQuery="";
+  function openLogs(){
+    const el=document.getElementById("logsContent");
+    diarySearchQuery="";
+    el.innerHTML='<div id="diaryStats" class="diary-stats"></div>'+
+      '<div class="section-title">里程碑</div><div id="milestones" class="small-text"></div>'+
+      '<div class="diary-toolbar"><input type="text" id="diarySearch" placeholder="搜索关键词/内容，如：海滩、礼物、狗屋" value="" oninput="onDiarySearch(this.value)"></div>'+
+      '<div id="diaryList"></div>'+
+      '<div class="section-title">短期记忆 / 每日摘要</div><div id="shortLogs" class="small-text"></div>';
+    document.getElementById("logsModal").classList.add("open");
+    renderDiaryList();
+    renderShortLogs();
+  }
+  function closeLogs(){document.getElementById("logsModal").classList.remove("open");}
+  function onDiarySearch(v){diarySearchQuery=v||"";renderDiaryList();}
+  function renderMilestones(){
+    const el=document.getElementById("milestones");if(!el)return;
+    const titles=(state.triggeredEvents||[]).map(id=>{const ev=HEART_EVENTS.filter(x=>x.id===id)[0];return ev?ev.title:id;}).join("、")||"无";
+    let inv="无";
+    if(state.activeInvite&&state.activeInvite.accepted&&!state.activeInvite.met)inv="去"+state.activeInvite.location+" "+fmtTime(state.activeInvite.startMinutes);
+    el.innerHTML='关系：<b>'+escapeHtml(state.relationship)+'</b>（'+state.heart+'心）<br>已触发事件：'+escapeHtml(titles)+'<br>当前约定：'+escapeHtml(inv);
+  }
+  function renderDiaryStats(){
+    const el=document.getElementById("diaryStats");if(!el)return;
+    el.innerHTML='当前关系：<b>'+escapeHtml(state.relationship)+'</b> ｜ '+state.heart+'心 ｜ 已解锁地点：'+state.unlockedLocations.length+' ｜ 日记：'+(state.diaryEntries?state.diaryEntries.length:0)+' 篇';
+  }
+  function renderDiaryList(){
+    const box=document.getElementById("diaryList");if(!box)return;
+    renderDiaryStats();renderMilestones();
+    const q=(diarySearchQuery||"").trim().toLowerCase();
+    let list=(state.diaryEntries||[]).slice().reverse();
+    if(q){
+      list=list.filter(e=>{
+        const hay=((e.dayLabel||"")+" "+(e.content||"")+" "+(e.keywords||[]).join(" ")+" "+(e.location||"")+" "+(e.weather||"")).toLowerCase();
+        return hay.indexOf(q)>=0;
+      });
+    }
+    if(!list.length){
+      box.innerHTML='<div class="small-text">'+(q?"没有找到匹配的日记。":"暂无日记。跨入新的一天后，Alex会写下第一篇日记。")+'</div>';
+      return;
+    }
+    box.innerHTML=list.map(e=>{
+      const kws=(e.keywords||[]).map(k=>'<span class="tag">'+escapeHtml(k)+'</span>').join("");
+      return '<div class="diary-card'+(e.collapsed?" collapsed":"")+'">'+
+        '<div class="diary-head" onclick="toggleDiary(\''+e.id+'\',event)">'+
+          '<div><b>'+escapeHtml(e.dayLabel)+'</b> <span class="tag">'+escapeHtml(e.weather||"")+'</span> <span class="tag">'+e.heart+'心·'+escapeHtml(e.relationship||"")+'</span></div>'+
+          '<div class="diary-actions">'+
+            '<button class="btn tiny" onclick="toggleDiary(\''+e.id+'\',event)">'+(e.collapsed?"展开":"收起")+'</button>'+
+            '<button class="btn tiny" onclick="regenerateDiary(\''+e.id+'\',event)" '+(e.regenerating?"disabled":"")+'>'+(e.regenerating?"重写中…":"↻ 重生成")+'</button>'+
+          '</div>'+
+        '</div>'+
+        '<div class="kw-row">'+kws+'</div>'+
+        '<div class="diary-body">'+escapeHtml(e.content||"")+'</div>'+
+        '<div class="diary-src">'+(e.source==="ai"?"AI 重写 · ":"")+'Alex 第一人称日记</div>'+
+      '</div>';
+    }).join("");
+  }
+  function renderShortLogs(){
+    const el=document.getElementById("shortLogs");if(!el)return;
+    const mem=(state.memories||[]).slice(-8).map(m=>'<div class="list-item">'+escapeHtml(m)+'</div>').join("");
+    const daily=(state.dailyLogs||[]).slice(-8).reverse().map(l=>'<div class="list-item"><div>'+escapeHtml(l.day)+' · '+escapeHtml(l.weather)+'</div><div class="meta">'+escapeHtml(l.summary)+'</div></div>').join("");
+    el.innerHTML=(mem?'<div class="section-title">近期关键记忆</div>'+mem:"")+(daily?'<div class="section-title">旧版每日摘要</div>'+daily:"")||"暂无";
+  }
+
+  /* ============ 对话交互与重生成 ============ */
+  function startOpening(){
+    if(state.chatHistory.length===0){
+      pushTurn("opening",getOpeningTurn(0),{payload:{label:"初遇"}});
+      state.memories.push("春1日上午，河间大道初遇，Alex试探新来的农夫能否留下。");
+      logTodayEvent("初遇新农夫");
+      saveAll();
+    }
+  }
+  function quickAction(type){
+    if(type==="talk")handleLocalTurn("talk");
+    else if(type==="train")handleLocalTurn("train");
+    else if(type==="farm")doFarmWork(30);
+    else if(type==="wait"){advanceTime(30);showToast("你在原地等了一会儿，时间过去了30分钟。");}
+  }
+  function handleLocalTurn(type,userText){
+    if(settings.mode==="api"&&settings.key){callAI(userText||type,type);return;}
+    const alexHere=getAlexScheduleLocation()===state.location||(state.location==="河间大道"&&getAlexScheduleLocation()==="河间大道");
+    if(!alexHere&&type!=="train"){showToast("Alex现在不在"+state.location+"（他在"+getAlexLocationText()+"）。可看地图过去找他。");return;}
+    if(type==="talk"&&!state.talkedToday){state.talkedToday=true;addAffection(20);}
+    pushTurn(type,makeLocalReply(type,userText||"",0),{userInput:type==="talk"?(userText||""):"",payload:{replyType:type,label:type==="train"?"看他训练":"日常搭话"}});
+    state.memories.push("与Alex互动："+(userText||type));
+    if(type==="talk")logTodayEvent("和Alex说话："+(userText||"日常搭话").slice(0,16));
+    else if(type==="train")logTodayEvent("看Alex训练");
+    advanceTime(10);
+  }
+  let regenBusy=false;
+  function regenerateTurn(id,ev){
+    if(ev&&ev.stopPropagation)ev.stopPropagation();
+    if(regenBusy)return;
+    const idx=state.chatHistory.findIndex(x=>x.id===id);if(idx<0)return;
+    const item=state.chatHistory[idx];if(!item||item.type==="sys-note"||item.type==="move"||item.regenerating)return;
+    item.regenerating=true;regenBusy=true;saveAll();renderChatHistory(id);
+    const finishLocal=function(){
+      item.variantIndex=(item.variantIndex||0)+1;
+      let nextTurn=null;
+      if(item.type==="opening")nextTurn=getOpeningTurn(item.variantIndex);
+      else if(item.type==="gift")nextTurn=getGiftReaction(item.payload.giftLevel||"一般",item.variantIndex);
+      else if(item.type==="event")nextTurn=getEventScript(item.payload.eventId,item.variantIndex);
+      else if(item.type==="invite")nextTurn=makeInviteTurn(item.payload.inviteLocation,item.variantIndex);
+      else if(item.type==="date")nextTurn=makeDateTurn(item.payload.dateLocation,item.variantIndex);
+      else nextTurn=makeLocalReply(item.payload.replyType||item.type,item.userInput||"",item.variantIndex);
+      if(nextTurn)item.turn=nextTurn;
+      item.regenerating=false;regenBusy=false;saveAll();renderChatHistory(item.id);
+    };
+    if(settings.mode==="api"&&settings.key)callAIRegen(item,idx,finishLocal);
+    else setTimeout(finishLocal,160);
+  }
+  function sendUserInput(){
+    const box=document.getElementById("userInput"),text=box.value.trim();if(!text)return;box.value="";
+    if(settings.mode==="api"&&settings.key)callAI(text,"talk");
+    else{
+      const alexHere=getAlexScheduleLocation()===state.location||(state.location==="河间大道"&&getAlexScheduleLocation()==="河间大道");
+      if(!alexHere){showToast("Alex现在不在"+state.location+"（他在"+getAlexLocationText()+"）。可看地图过去找他。");return;}
+      if(!state.talkedToday){state.talkedToday=true;addAffection(20);}
+      pushTurn("dialogue",makeLocalReply("talk",text,0),{userInput:text,payload:{replyType:"talk",label:"日常搭话"}});
+      state.memories.push("与Alex互动："+text);logTodayEvent("和Alex说话："+text.slice(0,16));
+      advanceTime(10);
+    }
+  }
+  document.getElementById("userInput").addEventListener("keydown",function(e){
+    if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendUserInput();}
+  });
+
+  /* ============ AI 对话 ============ */
+  function buildSystemPrompt(currentText){
+    return "你是《星露谷物语》中的Alex，鹈鹕镇河间大道1号的格球运动员。人设：20岁上下，金棕色短发，高大结实，傲慢爱吹嘘但内心自我怀疑；12岁失去母亲，父亲酗酒骂他废物后离家，被祖父母乔治与艾芙琳接回；母亲留下音乐盒，每年忌日独自去海滩哭。对用户先否认、再承认、最后笨拙珍惜。嘴硬，不擅长细腻表达。\n"+
+      "用户："+(settings.userProfile||"新来的农夫")+"\n"+
+      "当前状态："+state.season+state.day+"日 "+fmtTime(state.minutes)+" "+state.weather+"，用户在"+state.location+"，Alex在"+getAlexLocationText()+"，好感"+state.affection+"/3500（"+state.heart+"心，"+state.relationship+"）。\n"+
+      "已解锁地点："+state.unlockedLocations.join("、")+"。\n"+
+      buildDiaryMemoryBlock(currentText||"")+"\n"+
+      "输出要求：1.第三人称写Alex，对用户称你。2.环境旁白用反引号包裹，30—60字。3.对话格式：▷ Alex | "+TIME_LABEL(state.minutes/60)+" 换行 「不超过20字」。4.每句对话后跟动作旁白，30—50字。5.末尾必须用三个反引号text代码块输出Alex心理活动，7—15行。6.不替用户说话、做决定、跳过剧情。";
+  }
+  function buildPriorContext(idx){
+    const items=state.chatHistory.slice(Math.max(0,idx-6),idx).filter(x=>x.type!=="sys-note");
+    return items.map(x=>{const first=x.turn&&x.turn.dialogues&&x.turn.dialogues[0]?x.turn.dialogues[0].text:"";return "- "+(x.userInput?"用户："+x.userInput:x.payload&&x.payload.label?x.payload.label:"")+" Alex："+first;}).join("\n");
+  }
+  function parseAIResponseToTurn(content){
+    let innerOs=[];const osMatch=content.match(/```(?:text)?\s*([\s\S]*?)```/);
+    if(osMatch){innerOs=osMatch[1].trim().split("\n").map(s=>s.trim()).filter(Boolean);content=content.replace(osMatch[0],"");}
+    const lines=content.split("\n").map(l=>l.trim()).filter(Boolean),dialogues=[],narr=[];
+    for(let i=0;i<lines.length;i++){
+      const line=lines[i];
+      if(line.indexOf("▷")===0){
+        const time=(line.split("|")[1]||"").trim()||TIME_LABEL(state.minutes/60);
+        let textLine=lines[++i]||"";textLine=textLine.replace(/^[「『"]|[」』"]$/g,"");
+        let action="";
+        if(lines[i+1]&&lines[i+1].indexOf("▷")!==0)action=(lines[++i]||"").replace(/`/g,"");
+        dialogues.push({time:time,text:textLine,action:action});
+      }else if(line.indexOf("`")===0||line.indexOf("“")===0)narr.push(line.replace(/`/g,""));
+      else if(line.indexOf("【状态】")!==0)narr.push(line);
+    }
+    if(!dialogues.length&&!narr.length)narr.push(content.slice(0,80));
+    return{narration:narr,dialogues:dialogues,innerOs:innerOs};
+  }
+  function callAI(userText,type){
+    const isTalk=type==="talk";
+    if(isTalk){
+      const alexHere=getAlexScheduleLocation()===state.location||(state.location==="河间大道"&&getAlexScheduleLocation()==="河间大道");
+      if(!alexHere){showToast("Alex现在不在"+state.location+"（他在"+getAlexLocationText()+"）。可看地图过去找他。");return;}
+    }
+    state._thinking=true;renderChatHistory("bottom");
+    let endpoint=settings.base.replace(/\/+$/,"")+"/chat/completions";
+    if(settings.proxy)endpoint=settings.proxy+encodeURIComponent(endpoint);
+    const model=(settings.modelSelect||settings.modelInput||"").trim();
+    const messages=[{role:"system",content:buildSystemPrompt(userText||type)},{role:"user",content:userText}];
+    fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+settings.key},body:JSON.stringify({model:model,messages:messages,temperature:Number(settings.temp)||0.85,stream:false})})
+      .then(res=>{if(!res.ok)throw new Error("HTTP "+res.status);return res.json();})
+      .then(data=>{
+        const content=(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"";
+        const turn=parseAIResponseToTurn(content);
+        state._thinking=false;
+        if(isTalk&&!state.talkedToday){state.talkedToday=true;addAffection(20);}
+        state.memories.push("用户说："+userText.slice(0,30));
+        if(isTalk)logTodayEvent("和Alex说话："+userText.slice(0,16));else if(type==="train")logTodayEvent("看Alex训练");
+        pushTurn(isTalk?"dialogue":type,turn,{userInput:isTalk?userText:"",payload:{replyType:type,label:isTalk?"日常搭话":"看他训练"}});
+        advanceTime(10);
+      })
+      .catch(err=>{
+        state._thinking=false;showToast("AI请求失败："+String(err.message||err).slice(0,100)+"（已回退本地剧情）","error");
+        handleLocalTurn(type||"talk",userText);
+      });
+  }
+  function callAIRegen(item,idx,onFailLocal){
+    const model=(settings.modelSelect||settings.modelInput||"").trim();
+    let endpoint=settings.base.replace(/\/+$/,"")+"/chat/completions";
+    if(settings.proxy)endpoint=settings.proxy+encodeURIComponent(endpoint);
+    const prior=buildPriorContext(idx);
+    let task="";
+    if(item.type==="event")task="这是红心事件的重新生成。保持事件事实和剧情结果不变，只重写环境旁白、Alex台词动作和心理活动。事件标题："+(item.payload.label||"");
+    else if(item.type==="gift")task="这是送礼物反应的重新生成。礼物："+(item.payload.giftName||"")+"，等级："+(item.payload.giftLevel||"")+"。保持反应等级一致，重写台词动作和心理活动。";
+    else if(item.type==="invite")task="这是邀请Alex同行的重新生成。地点："+(item.payload.inviteLocation||"")+"。保持他答应的结果，重写台词动作和心理活动。";
+    else if(item.type==="date")task="这是和Alex约会场景的重新生成。地点："+(item.payload.dateLocation||"")+"。保持约会事实，重写台词动作和心理活动。";
+    else task="这是日常对话的重新生成。用户说："+(item.userInput||"")+"。保持Alex人设，重写这一轮。";
+    const messages=[{role:"system",content:buildSystemPrompt(item.userInput||task)+"\n此前上下文：\n"+prior},{role:"user",content:task}];
+    fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+settings.key},body:JSON.stringify({model:model,messages:messages,temperature:Number(settings.temp)||0.85,stream:false})})
+      .then(res=>{if(!res.ok)throw new Error("HTTP "+res.status);return res.json();})
+      .then(data=>{
+        const content=(data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||"";
+        item.turn=parseAIResponseToTurn(content);item.regenerating=false;regenBusy=false;saveAll();renderChatHistory(item.id);
+      })
+      .catch(err=>{showToast("重生成失败，已改用本地变体："+String(err.message||err).slice(0,60),"error");onFailLocal();});
+  }
+
+  /* ============ 设置与日志 ============ */
+  function openSettings(){
+    document.getElementById("cfgMode").value=settings.mode;
+    document.getElementById("cfgPreset").value=settings.preset;
+    document.getElementById("cfgBase").value=settings.base;
+    document.getElementById("cfgKey").value=settings.key;
+    document.getElementById("cfgProxy").value=settings.proxy;
+    document.getElementById("cfgModelInput").value=settings.modelInput;
+    document.getElementById("cfgPriceIn").value=settings.priceIn;
+    document.getElementById("cfgPriceOut").value=settings.priceOut;
+    document.getElementById("cfgBalance").value=settings.balance;
+    document.getElementById("cfgTemp").value=settings.temp;
+    document.getElementById("cfgUserProfile").value=settings.userProfile||"";
+    const sel=document.getElementById("cfgModelSelect");
+    sel.innerHTML=(settings.fetchedModels||[]).map(m=>'<option value="'+m+'">'+m+'</option>').join("");
+    if(settings.modelSelect)sel.value=settings.modelSelect;
+    document.getElementById("apiStatusText").textContent=settings.balance?"当前记录余额："+settings.balance:"余额与价格多数站点需手动填写。";
+    document.getElementById("settingsModal").classList.add("open");
+  }
+  function closeSettings(){document.getElementById("settingsModal").classList.remove("open");}
+  function applyPreset(){
+    const p=document.getElementById("cfgPreset").value;
+    if(p==="siliconflow"){document.getElementById("cfgBase").value="https://api.siliconflow.cn/v1";document.getElementById("cfgModelInput").value="deepseek-ai/DeepSeek-V3";}
+    else if(p==="deepseek"){document.getElementById("cfgBase").value="https://api.deepseek.com/v1";document.getElementById("cfgModelInput").value="deepseek-chat";}
+  }
+  function saveSettings(){
+    settings.mode=document.getElementById("cfgMode").value;
+    settings.preset=document.getElementById("cfgPreset").value;
+    settings.base=document.getElementById("cfgBase").value.trim();
+    settings.key=document.getElementById("cfgKey").value.trim();
+    settings.proxy=document.getElementById("cfgProxy").value.trim();
+    settings.modelSelect=document.getElementById("cfgModelSelect").value;
+    settings.modelInput=document.getElementById("cfgModelInput").value.trim();
+    settings.priceIn=Number(document.getElementById("cfgPriceIn").value)||0;
+    settings.priceOut=Number(document.getElementById("cfgPriceOut").value)||0;
+    settings.balance=document.getElementById("cfgBalance").value.trim();
+    settings.temp=Number(document.getElementById("cfgTemp").value)||0.85;
+    settings.userProfile=document.getElementById("cfgUserProfile").value.trim()||SETTINGS_DEFAULT.userProfile;
+    saveAll();closeSettings();renderStatusBar();
+    showToast("设置已保存。");
+  }
+  function fetchModels(){
+    const base=document.getElementById("cfgBase").value.trim().replace(/\/+$/,""),key=document.getElementById("cfgKey").value.trim(),proxy=document.getElementById("cfgProxy").value.trim();
+    let url=base+"/models";if(proxy)url=proxy+encodeURIComponent(url);
+    const st=document.getElementById("apiStatusText");st.textContent="正在拉取模型列表…";
+    fetch(url,{headers:{Authorization:"Bearer "+key}})
+      .then(res=>{if(!res.ok)throw new Error("HTTP "+res.status);return res.json();})
+      .then(json=>{const list=((json.data)||[]).map(x=>x.id).filter(Boolean);settings.fetchedModels=list;const sel=document.getElementById("cfgModelSelect");sel.innerHTML=list.map(m=>'<option value="'+m+'">'+m+'</option>').join("");if(list.length)settings.modelSelect=list[0];st.textContent="已拉取 "+list.length+" 个模型。价格与余额可在左侧手动填写。";})
+      .catch(err=>{st.textContent="拉取失败："+String(err.message||err).slice(0,80)+"（可手动填模型ID）";});
+  }
+
+  window.toggleBlend=toggleBlend;window.cutoutWhiteBg=cutoutWhiteBg;window.resetPortrait=resetPortrait;
+  window.setExpression=setExpression;window.moveTo=moveTo;window.giveGift=giveGift;window.doFarmWork=doFarmWork;window.rest=rest;
+  window.tryTriggerHeartEvent=tryTriggerHeartEvent;window.giveBouquet=giveBouquet;window.exportSave=exportSave;window.importSave=importSave;
+  window.resetGame=resetGame;window.quickAction=quickAction;window.sendUserInput=sendUserInput;window.openSettings=openSettings;
+  window.closeSettings=closeSettings;window.applyPreset=applyPreset;window.saveSettings=saveSettings;window.fetchModels=fetchModels;
+  window.openLogs=openLogs;window.closeLogs=closeLogs;window.toggleTurn=toggleTurn;window.regenerateTurn=regenerateTurn;
+  window.collapseAllTurns=collapseAllTurns;window.expandRecentTurns=expandRecentTurns;window.expandAllTurns=expandAllTurns;
+  window.openInviteModal=openInviteModal;window.closeInviteModal=closeInviteModal;window.inviteToLocation=inviteToLocation;
+  window.toggleDiary=toggleDiary;window.regenerateDiary=regenerateDiary;window.renderDiaryList=renderDiaryList;window.onDiarySearch=onDiarySearch;
+  window.sleepToNextDay=sleepToNextDay;
+
+  function initGame(){
+    try{
+      ensureStateDefaults();checkRelationshipStage();initPortrait();renderAll();
+      if(!state.chatHistory.length&&state.memories.length===0)startOpening();
+      else if(!state.chatHistory.length&&state.memories.length>0)showToast("已读取旧存档，聊天记录从新版本开始记录。");
+      else{normalizeCollapse();renderChatHistory("bottom");showToast("读档成功："+state.season+state.day+"日 "+fmtTime(state.minutes)+" · "+state.location);}
+      document.getElementById("btnBlend").textContent="白底融合："+(blendEnabled?"开":"关");
+    }catch(err){showErr("初始化失败："+err.message);}
+  }
+  initGame();
+})();
+</script>
+</body>
+</html>
